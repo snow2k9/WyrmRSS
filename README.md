@@ -92,4 +92,4 @@ Logo by [Pedro Niels](https://www.instagram.com/opedroniels/).
 
 ## License
 
-GPL v3, see [LICENSE](LICENSE).
+AGPL v3, see [LICENSE](LICENSE).

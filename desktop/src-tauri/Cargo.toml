@@ -8,7 +8,7 @@ name = "desktop"
 version = "0.41.0"
 edition = "2024"
 description = "Desktop build of WyrmRSS (Tauri)"
-license = "GPL-3.0-only"
+license = "AGPL-3.0-only"
 repository = "https://github.com/wyrmrss/WyrmRSS"
 rust-version = "1.94.1"
 
