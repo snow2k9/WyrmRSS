@@ -1,1 +1,3 @@
-ALTER TABLE feeds DROP COLUMN is_paused;
+ALTER TABLE feeds
+    DROP COLUMN is_paused;
+

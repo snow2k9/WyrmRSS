@@ -1,2 +1,3 @@
-ALTER TABLE posts DROP COLUMN thumbnail_url;
+ALTER TABLE posts
+    DROP COLUMN thumbnail_url;
 

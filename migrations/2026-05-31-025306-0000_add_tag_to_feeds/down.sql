@@ -1,2 +1,6 @@
-ALTER TABLE feeds DROP COLUMN tag;
-ALTER TABLE feeds DROP COLUMN tag_color;
+ALTER TABLE feeds
+    DROP COLUMN tag;
+
+ALTER TABLE feeds
+    DROP COLUMN tag_color;
+

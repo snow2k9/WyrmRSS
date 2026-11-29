@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs fmt + clippy + machete for both the root workspace and desktop/src-tauri,
-# plus eslint for the frontend.
+# pg_format for the SQL migrations, plus eslint for the frontend.
 #
 # desktop/src-tauri is its own separate cargo workspace (see the comment in
 # its Cargo.toml), so `cargo fmt`/`cargo clippy` run from the repo root never
@@ -12,11 +12,11 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-snapshot_rs_files() {
-  find "$repo_root" -name '*.rs' -not -path '*/target/*' -exec sha256sum {} + | sort
+snapshot_formatted_files() {
+  find "$repo_root" \( -name '*.rs' -o -name '*.sql' \) -not -path '*/target/*' -exec sha256sum {} + | sort
 }
 
-before="$(snapshot_rs_files)"
+before="$(snapshot_formatted_files)"
 
 echo "== root workspace =="
 cd "$repo_root"
@@ -36,12 +36,18 @@ echo "-- checking clippy for desktop/src-tauri --"
 cargo clippy --all-targets -- -D warnings
 
 echo
+echo "== migrations =="
+cd "$repo_root"
+echo "-- formatting migrations with pg_format --"
+find migrations migrations_sqlite -type f -name '*.sql' -exec pg_format -i {} +
+
+echo
 echo "== frontend =="
 cd "$repo_root/web"
 echo "-- checking eslint for web --"
 pnpm lint
 
-after="$(snapshot_rs_files)"
+after="$(snapshot_formatted_files)"
 
 echo
 if [ "$before" = "$after" ]; then

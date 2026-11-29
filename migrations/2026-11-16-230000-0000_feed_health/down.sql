@@ -1,1 +1,3 @@
-ALTER TABLE feeds DROP COLUMN last_error;
+ALTER TABLE feeds
+    DROP COLUMN last_error;
+

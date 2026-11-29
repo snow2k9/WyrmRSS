@@ -1,1 +1,3 @@
-ALTER TABLE settings ADD COLUMN read_delay_secs INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE settings
+    ADD COLUMN read_delay_secs integer NOT NULL DEFAULT 0;
+

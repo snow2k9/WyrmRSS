@@ -1,1 +1,3 @@
-ALTER TABLE settings ADD COLUMN rsshub_instance TEXT DEFAULT NULL;
+ALTER TABLE settings
+    ADD COLUMN rsshub_instance text DEFAULT NULL;
+

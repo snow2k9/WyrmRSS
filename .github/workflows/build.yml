@@ -16,6 +16,7 @@ jobs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
       site: ${{ steps.filter.outputs.site }}
+      migrations: ${{ steps.filter.outputs.migrations }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: dorny/paths-filter@v4.0.3
@@ -35,6 +36,9 @@ jobs:
             site:
               - 'site/**'
               - 'templates/**'
+            migrations:
+              - 'migrations/**'
+              - 'migrations_sqlite/**'
 
   backend:
     needs: [changes]
@@ -78,6 +82,28 @@ jobs:
         run: cargo test -p database --no-default-features --features sqlite --verbose
       - name: Check sqlite server build
         run: cargo check -p server --no-default-features --features sqlite
+
+  migrations:
+    needs: [changes]
+    if: needs.changes.outputs.migrations == 'true'
+    runs-on: ubuntu-latest
+    env:
+      # Keep in sync with the pg_format version used locally by scripts/lint.sh.
+      PG_FORMAT_VERSION: "5.11"
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Install pg_format
+        run: |
+          curl -fsSL "https://github.com/darold/pgFormatter/archive/refs/tags/v${PG_FORMAT_VERSION}.tar.gz" | tar xz
+          cd "pgFormatter-${PG_FORMAT_VERSION}"
+          perl Makefile.PL
+          make
+          sudo make install
+          pg_format --version
+      - name: Format migrations
+        run: find migrations migrations_sqlite -type f -name '*.sql' -exec pg_format -i {} +
+      - name: Check formatting
+        run: git diff --exit-code migrations migrations_sqlite
 
   frontend:
     needs: [changes]

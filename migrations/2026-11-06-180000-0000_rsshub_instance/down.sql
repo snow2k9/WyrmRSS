@@ -1,1 +1,3 @@
-ALTER TABLE settings DROP COLUMN rsshub_instance;
+ALTER TABLE settings
+    DROP COLUMN rsshub_instance;
+
