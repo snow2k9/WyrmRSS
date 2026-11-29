@@ -5,17 +5,16 @@ sidebar:
   order: 3
 ---
 
-OIDC adds browser sign-in to the self-hosted server and is disabled by default.
-With OIDC disabled, setting `WYRM_API_KEY` means you need that key to use Wyrm:
-the web app asks for it, and API requests send it in the `x-api-key` header.
-If the key is also unset, the server allows unauthenticated access. The native
-desktop app uses its generated API key.
+OIDC lets you sign in with your identity provider, next to username and
+password. It's disabled by default.
 
-All authenticated users share the same feeds, settings, and read state. If
-you'd like separate accounts per user, upvote
-[#372](https://github.com/wyrmrss/WyrmRSS/issues/372). By default, any user authenticated by the configured provider can access the
-instance. Set `oidc_allowed_subjects` to restrict access to specific provider
-subject identifiers (`sub` claims).
+OIDC signs you in to the Wyrm account your identity is linked to. You can link
+it when you set up the instance or sign up, or later from the **Account**
+section of **Settings**. An identity that isn't linked to an account can't sign
+in.
+
+Set `oidc_allowed_subjects` to restrict sign-in to specific provider subject
+identifiers (`sub` claims).
 
 1. In your identity provider (Authentik, Authelia, Keycloak, etc.), create an
    OIDC client for Wyrm that uses the authorization code flow with PKCE (S256).
@@ -25,6 +24,8 @@ subject identifiers (`sub` claims).
 2. Register the callback URL `{public_url}/api/v1/auth/oidc/callback`, where
    `public_url` is the HTTPS origin you reach Wyrm on, such as
    `https://rss.example.com/api/v1/auth/oidc/callback`. Wyrm requests the `openid` scope.
+   With OIDC, `public_url` and the issuer URL must use HTTPS. Plain HTTP only
+   works with `localhost`, `127.0.0.1` or `[::1]`, for local development.
 3. Configure the backend using environment variables or these equivalent keys in
    `config/wyrm.toml`:
 
@@ -34,7 +35,6 @@ subject identifiers (`sub` claims).
    oidc_client_id = "wyrm"
    oidc_client_secret = "replace-me" # omit for a public client
    # oidc_allowed_subjects = "subject-id-1,subject-id-2" # optional access restriction
-   # api_key = "independent-api-key" # optional, still works without OIDC
    ```
 
    Environment equivalents are `WYRM_PUBLIC_URL`, `WYRM_OIDC_ISSUER_URL`,
@@ -43,7 +43,5 @@ subject identifiers (`sub` claims).
    secrets in frontend build configuration.
 4. Restart the server. The public URL, issuer URL, and client ID are required.
    If you configure a subject allowlist, it must contain at least one subject.
-   The server discovers the provider when a user starts OIDC sign-in.
-   With both methods configured, API keys grant access even when the provider
-   is unavailable. With OIDC enabled and no API key, access requires an OIDC
-   session.
+   The server discovers the provider when a user starts OIDC sign-in. If the
+   provider is unavailable, accounts with a password can still sign in with it.

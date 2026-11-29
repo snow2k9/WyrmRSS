@@ -30,6 +30,9 @@ kubectl -n wyrm create secret generic wyrm-creds \
 
 <Code code={manifest} lang="yaml" title="kubernetes.yaml" />
 
+Set `WYRM_PUBLIC_URL` to the URL you open Wyrm on, such as
+`https://rss.example.com`. The server won't start without it.
+
 Save it as `kubernetes.yaml` and apply it:
 
 ```bash

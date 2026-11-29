@@ -21,6 +21,8 @@ Everything you need to run Wyrm is there, including PostgreSQL itself. You can a
 
 <Code code={compose} lang="yaml" title="docker-compose.yaml" />
 
+Set `WYRM_PUBLIC_URL` to the URL you open Wyrm on, such as `https://rss.example.com`. The server won't start without it.
+
 Settings can also go in `config/wyrm.toml` next to the Compose file, which is mounted at `/app/config` in the container.
 
 Run it:

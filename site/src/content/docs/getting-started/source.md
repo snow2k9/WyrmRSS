@@ -51,7 +51,7 @@ Backend configuration via  `config/wyrm.toml`:
 
 ```toml
 port = 3001
-# api_key = "secret123!"
+public_url = "http://localhost:3000" # required, the URL you open Wyrm on
 database_connection = "postgres://wyrm:wyrm@localhost/wyrm"
 database_pool_size = 25      # default 30
 ```

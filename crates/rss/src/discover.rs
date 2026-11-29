@@ -9,11 +9,14 @@
 //! and pages served without the autodiscovery tag (consent walls, degraded
 //! bot HTML) fall back to scraping the embedded `"channelId"`.
 
-use crate::{http::HttpClient, url::FeedUrlResolver};
+use crate::{http::client::HttpClient, url::UrlResolver};
 use scraper::{Html, Selector};
 use tracing::warn;
 use wyrm_utils::{
-    error::{HttpClientError, WyrmError},
+    error::{
+        HttpClientError::{PrivateAddressBlocked, Unauthorized},
+        WyrmError,
+    },
     result::WyrmResult,
 };
 
@@ -45,10 +48,10 @@ impl FetchedUrl {
 }
 
 /// Fetches a submitted URL once and returns the feed URL to store, plus what was fetched.
-/// `url` must already be normalized (see `FeedUrlResolver::normalize`).
+/// `url` must already be normalized (see `UrlResolver::normalize`).
 pub async fn discover_feed(
     http: &HttpClient,
-    resolver: &FeedUrlResolver,
+    resolver: &UrlResolver,
     url: &str,
 ) -> WyrmResult<(String, FetchedUrl)> {
     let fetch_target = resolver.resolve(url)?;
@@ -73,9 +76,14 @@ async fn fetch_url(http: &HttpClient, url: &str) -> WyrmResult<FetchedUrl> {
 
     let bytes = match http.fetch(url).await {
         Ok(fetched) => fetched.body,
-        Err(WyrmError::HttpClient(HttpClientError::Unauthorized)) => {
+        Err(WyrmError::HttpClient(Unauthorized)) => {
             return Err(WyrmError::FeedDiscovery(
                 "Unauthorized — check credentials in Settings → Credentials".to_string(),
+            ));
+        }
+        Err(WyrmError::HttpClient(PrivateAddressBlocked)) => {
+            return Err(WyrmError::FeedDiscovery(
+                "Private addresses are blocked on this instance".to_string(),
             ));
         }
         Err(e) => {

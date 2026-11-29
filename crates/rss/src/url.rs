@@ -1,23 +1,31 @@
-//! Feed URL handling: the form to store and the URL to fetch, per runtime settings.
-use crate::rsshub;
-use database::utils::settings::RuntimeSettings;
+//! URL handling: the form to store and the URL to fetch, per runtime settings.
+use crate::{http::private_addresses, rsshub};
+use database::utils::runtime_settings::RuntimeSettings;
 use reqwest::Url;
-use wyrm_utils::{error::WyrmError, result::WyrmResult};
+use url::Origin;
+use wyrm_utils::{
+    error::{HttpClientError, WyrmError},
+    result::WyrmResult,
+};
 
 #[derive(Debug, Clone, Default)]
-pub struct FeedUrlResolver {
+pub struct UrlResolver {
     rsshub_instance: Option<String>,
+    allow_private_addresses: bool,
+    trusted_origins: Vec<Origin>,
 }
 
-impl From<&RuntimeSettings> for FeedUrlResolver {
+impl From<&RuntimeSettings> for UrlResolver {
     fn from(s: &RuntimeSettings) -> Self {
-        FeedUrlResolver {
+        UrlResolver {
             rsshub_instance: s.rsshub_instance.clone(),
+            allow_private_addresses: s.allow_private_addresses,
+            trusted_origins: private_addresses::trusted_origins(s),
         }
     }
 }
 
-impl FeedUrlResolver {
+impl UrlResolver {
     /// The URL to request: rsshub:// resolves against the configured instance;
     /// plain URLs are fetched as is.
     pub fn resolve(&self, url: &str) -> WyrmResult<String> {
@@ -29,18 +37,26 @@ impl FeedUrlResolver {
     }
 
     /// The URL to store: canonical rsshub:// form (also for URLs on the instance),
-    /// or a normalized plain URL.
+    /// or a normalized HTTP(S) URL. Literal private IP hosts are rejected unless allowed
+    /// or trusted, hostnames are checked at request time, after DNS resolution.
     pub fn normalize(&self, url: &str) -> WyrmResult<String> {
         if rsshub::is_rsshub_url(url) {
             return rsshub::normalize_url(url);
         }
 
-        let parsed = Url::parse(url.trim())
-            .map_err(|_| WyrmError::InvalidInput("Invalid feed URL".into()))?;
+        let parsed =
+            Url::parse(url.trim()).map_err(|_| WyrmError::InvalidInput("Invalid URL".into()))?;
 
         if !matches!(parsed.scheme(), "http" | "https") {
-            return Err(WyrmError::InvalidInput("Feed URL must be HTTP(S)".into()));
+            return Err(WyrmError::InvalidInput("URL must be HTTP(S)".into()));
         }
+
+        if !self.trusted_origins.contains(&parsed.origin()) {
+            private_addresses::acl(self.allow_private_addresses)
+                .validate_url(&parsed)
+                .map_err(|_| HttpClientError::PrivateAddressBlocked)?;
+        }
+
         let url: String = parsed.into();
 
         if let Some(instance) = &self.rsshub_instance
@@ -71,10 +87,35 @@ impl FeedUrlResolver {
 mod tests {
     use super::*;
 
-    fn with_instance(instance: Option<&str>) -> FeedUrlResolver {
-        FeedUrlResolver {
+    fn with_instance(instance: Option<&str>) -> UrlResolver {
+        UrlResolver {
             rsshub_instance: instance.map(String::from),
+            ..Default::default()
         }
+    }
+
+    #[test]
+    fn blocks_private_ip_hosts_unless_allowed_or_trusted() {
+        let private = "http://192.168.1.10/feed.xml";
+        assert!(matches!(
+            with_instance(None).normalize(private),
+            Err(WyrmError::HttpClient(
+                HttpClientError::PrivateAddressBlocked
+            ))
+        ));
+
+        let allowing = UrlResolver {
+            allow_private_addresses: true,
+            ..Default::default()
+        };
+        assert!(allowing.normalize(private).is_ok());
+
+        let trusted = UrlResolver {
+            trusted_origins: vec![Url::parse("http://192.168.1.10").unwrap().origin()],
+            ..Default::default()
+        };
+        assert!(trusted.normalize(private).is_ok());
+        assert!(trusted.normalize("http://192.168.1.10:8080/").is_err());
     }
 
     #[test]

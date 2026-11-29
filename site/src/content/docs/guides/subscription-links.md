@@ -11,7 +11,3 @@ https://wyrm.example.com/subscribe?url=https%3A%2F%2Fexample.com%2Ffeed.xml&titl
 ```
 
 Nothing is added until you click **Add**.
-
-:::danger
-Never put an API key in the link.
-:::

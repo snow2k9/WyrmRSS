@@ -20,9 +20,11 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 quick-xml = { workspace = true }
 scraper = { workspace = true }
+url = { workspace = true }
 wyrm_utils = { path = "../utils" }
 wyrm_webhook = { path = "../webhook", default-features = false }
 database = { path = "../database", default-features = false }
+reqwest-ssrf-guard = { version = "0.2", features = ["middleware"] }
 async-trait = "0.1.89"
 http = "1.4.1"
 bytes = "1.11.1"

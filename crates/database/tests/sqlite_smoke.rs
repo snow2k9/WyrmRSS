@@ -15,11 +15,11 @@ use database::{
     create_pool,
     establish_sync_connection,
     models::{
-        feed::{Feed, FeedInsertForm, FeedUpdateForm},
+        feed::{DisplayMode, Feed, FeedInsertForm, FeedUpdateForm},
         post::{Post, PostInsertForm},
         session::{Session, SessionInsertForm},
     },
-    newtypes::{FeedId, Filters},
+    newtypes::{FeedId, Filters, UserId},
     run_migrations,
     schema::posts,
 };
@@ -90,7 +90,9 @@ fn feed_form(url: &str, filters: Option<Filters>) -> FeedInsertForm {
         url: url.to_string(),
         ttl: 60,
         filters,
-        ..Default::default()
+        user_id: UserId(1),
+        folder: None,
+        display_mode: DisplayMode::default(),
     }
 }
 
@@ -114,6 +116,7 @@ fn post_form(feed_id: FeedId, url: &str) -> PostInsertForm {
 fn session_form(token_hash: &str, expires_at: DateTime<Utc>) -> SessionInsertForm {
     SessionInsertForm {
         token_hash: token_hash.to_string(),
+        user_id: UserId(1),
         expires_at,
         last_seen_at: Utc::now(),
     }
@@ -215,7 +218,9 @@ async fn filters_round_trip_through_json() {
     );
 
     // Re-read so the value comes back through FromSql rather than RETURNING.
-    let fetched = Feed::get(&db.pool, created.id).await.expect("should get");
+    let fetched = Feed::get(&db.pool, created.user_id, created.id)
+        .await
+        .expect("should get");
     assert_eq!(fetched.filters.0, created.filters.0);
 
     // The column default is the JSON literal '[]', not NULL.
@@ -310,7 +315,7 @@ async fn deleting_a_feed_cascades_to_posts() {
         .expect("should count posts");
     assert_eq!(before, 1);
 
-    Feed::delete(&db.pool, feed.id)
+    Feed::delete(&db.pool, feed.user_id, feed.id)
         .await
         .expect("should delete feed");
 
@@ -326,62 +331,93 @@ async fn deleting_a_feed_cascades_to_posts() {
 #[tokio::test]
 async fn rsshub_instance_persists_and_partial_updates_preserve_it() {
     use database::{
-        models::settings::{Settings, SettingsUpdateForm},
-        utils::settings::RuntimeSettings,
+        models::instance::{LocalInstance, LocalInstanceUpdateForm},
+        utils::runtime_settings::RuntimeSettings,
     };
 
-    fn form(instance: Option<Option<&str>>) -> SettingsUpdateForm {
-        SettingsUpdateForm {
-            page_size: None,
+    fn form(instance: Option<Option<&str>>) -> LocalInstanceUpdateForm {
+        LocalInstanceUpdateForm {
+            registration_mode: None,
             feed_poll_interval_secs: None,
-            http_timeout: None,
-            http_connect_timeout: None,
+            manual_poll_interval_secs: None,
+            http_timeout_secs: None,
+            http_connect_timeout_secs: None,
             http_retries: None,
             http_user_agent: None,
-            read_mode: None,
-            expire_read_after_days: None,
-            expire_unread_after_days: None,
-            read_delay_secs: None,
             rsshub_instance: instance.map(|value| value.map(String::from)),
+            allow_private_addresses: None,
         }
     }
 
     let db = TestDb::new("rsshub").await;
-    assert_eq!(Settings::get(&db.pool).await.unwrap().rsshub_instance, None);
+    assert_eq!(
+        LocalInstance::get(&db.pool).await.unwrap().rsshub_instance,
+        None
+    );
     let mut seeded = form(None);
     seeded.http_user_agent = Some(Some("custom-agent".into()));
-    seeded.expire_read_after_days = Some(Some(30));
-    seeded.expire_unread_after_days = Some(Some(90));
-    Settings::update(&db.pool, seeded).await.unwrap();
-    Settings::update(&db.pool, form(Some(Some("https://example.com/rsshub"))))
+    LocalInstance::update(&db.pool, seeded).await.unwrap();
+    LocalInstance::update(&db.pool, form(Some(Some("https://example.com/rsshub"))))
         .await
         .unwrap();
-    let saved = Settings::get(&db.pool).await.unwrap();
+    let saved = LocalInstance::get(&db.pool).await.unwrap();
     assert_eq!(
         saved.rsshub_instance.as_deref(),
         Some("https://example.com/rsshub")
     );
     assert_eq!(saved.http_user_agent.as_deref(), Some("custom-agent"));
-    assert_eq!(saved.expire_read_after_days, Some(30));
-    assert_eq!(saved.expire_unread_after_days, Some(90));
     assert_eq!(
         RuntimeSettings::from(&saved).rsshub_instance,
         saved.rsshub_instance
     );
     let mut unrelated = form(None);
+    unrelated.http_retries = Some(saved.http_retries + 1);
+    let unchanged = LocalInstance::update(&db.pool, unrelated).await.unwrap();
+    assert_eq!(unchanged.rsshub_instance, saved.rsshub_instance);
+    let cleared = LocalInstance::update(&db.pool, form(Some(None)))
+        .await
+        .unwrap();
+    assert_eq!(cleared.rsshub_instance, None);
+    let mut clear_user_agent = form(None);
+    clear_user_agent.http_user_agent = Some(None);
+    let cleared = LocalInstance::update(&db.pool, clear_user_agent)
+        .await
+        .unwrap();
+    assert_eq!(cleared.http_user_agent, None);
+}
+
+#[tokio::test]
+async fn settings_expiry_can_be_set_and_cleared() {
+    use database::models::settings::{Settings, SettingsUpdateForm};
+
+    fn form(days: Option<Option<i32>>) -> SettingsUpdateForm {
+        SettingsUpdateForm {
+            user_id: UserId(1),
+            page_size: None,
+            read_mode: None,
+            expire_read_after_days: days,
+            expire_unread_after_days: days,
+            read_delay_secs: None,
+        }
+    }
+
+    let db = TestDb::new("settings_expiry").await;
+    let saved = Settings::update(&db.pool, form(Some(Some(30))))
+        .await
+        .unwrap();
+    assert_eq!(saved.expire_read_after_days, Some(30));
+    assert_eq!(saved.expire_unread_after_days, Some(30));
+    let mut unrelated = form(None);
     unrelated.page_size = Some(saved.page_size + 1);
     let unchanged = Settings::update(&db.pool, unrelated).await.unwrap();
-    assert_eq!(unchanged.rsshub_instance, saved.rsshub_instance);
+    assert_eq!(unchanged.expire_read_after_days, Some(30));
     let cleared = Settings::update(&db.pool, form(Some(None))).await.unwrap();
-    assert_eq!(cleared.rsshub_instance, None);
-    let mut clear_nullable = form(None);
-    clear_nullable.http_user_agent = Some(None);
-    clear_nullable.expire_read_after_days = Some(None);
-    clear_nullable.expire_unread_after_days = Some(None);
-    let cleared = Settings::update(&db.pool, clear_nullable).await.unwrap();
-    assert_eq!(cleared.http_user_agent, None);
     assert_eq!(cleared.expire_read_after_days, None);
     assert_eq!(cleared.expire_unread_after_days, None);
+    assert_eq!(
+        Settings::get(&db.pool, UserId(1)).await.unwrap().page_size,
+        saved.page_size + 1
+    );
 }
 
 #[tokio::test]
@@ -393,7 +429,10 @@ async fn feed_health_preserves_success_and_ignores_stale_results() {
             title: "Health".into(),
             url: "https://example.com/health".into(),
             ttl: 60,
-            ..Default::default()
+            user_id: UserId(1),
+            folder: None,
+            filters: None,
+            display_mode: DisplayMode::default(),
         },
     )
     .await
@@ -433,6 +472,7 @@ async fn feed_health_preserves_success_and_ignores_stale_results() {
         &db.pool,
         FeedUpdateForm {
             id: feed.id,
+            user_id: feed.user_id,
             title: None,
             url: Some("https://example.com/new".into()),
             ttl: None,
@@ -463,9 +503,9 @@ async fn feed_health_preserves_success_and_ignores_stale_results() {
         stale,
         Err(WyrmError::Database(DatabaseError::NotFound))
     ));
-    let current = Feed::get(&db.pool, feed.id).await.unwrap();
+    let current = Feed::get(&db.pool, feed.user_id, feed.id).await.unwrap();
     assert!(current.last_error.is_none());
     assert!(current.last_fetched_at.is_none());
 
-    Feed::delete(&db.pool, feed.id).await.unwrap();
+    Feed::delete(&db.pool, feed.user_id, feed.id).await.unwrap();
 }

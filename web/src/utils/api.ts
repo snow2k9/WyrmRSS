@@ -6,6 +6,7 @@ import type { WebhookId } from "../types/WebhookId";
 import type { FolderId } from "../types/FolderId";
 import type { HostCredentialId } from "../types/HostCredentialId";
 import type { ShortcutAction } from "../types/ShortcutAction";
+import type { UserId } from "../types/UserId";
 
 // Same-origin by default (self-hosted, reverse-proxied). The desktop build
 // points this at the embedded backend's dynamic local port at startup.
@@ -31,10 +32,15 @@ function buildUrl(base: string, params: Record<string, string | undefined>): str
 
 export const ENDPOINTS = {
   auth: {
-    verify: () => `${apiBase()}/auth/verify`,
     status: () => `${apiBase()}/auth/status`,
-    login: () => `${apiBase()}/auth/oidc/login`,
+    login: () => `${apiBase()}/auth/login`,
+    register: () => `${apiBase()}/auth/register`,
+    oidcLogin: () => `${apiBase()}/auth/oidc/login`,
     logout: () => `${apiBase()}/auth/logout`,
+  },
+  instance: {
+    get: () => `${apiBase()}/instance`,
+    setup: () => `${apiBase()}/instance/setup`,
   },
   feeds: {
     list: () => `${apiBase()}/feeds`,
@@ -72,6 +78,16 @@ export const ENDPOINTS = {
     create: () => `${apiBase()}/folders`,
     update: (id: FolderId) => `${apiBase()}/folders/${id}`,
     delete: (id: FolderId) => `${apiBase()}/folders/${id}`,
+  },
+  admin: {
+    instance: () => `${apiBase()}/admin/instance`,
+    users: () => `${apiBase()}/admin/users`,
+    user: (id: UserId) => `${apiBase()}/admin/users/${id}`,
+  },
+  account: {
+    get: () => `${apiBase()}/account`,
+    password: () => `${apiBase()}/account/password`,
+    delete: () => `${apiBase()}/account`,
   },
   settings: {
     get: () => `${apiBase()}/settings`,
