@@ -1,6 +1,6 @@
 use actix_web::{App, HttpServer, dev::ServerHandle, web};
 use api_utils::context::WyrmContext;
-use database::{models::instance::LocalInstance, utils::runtime_settings::RuntimeSettings};
+use database::models::instance::LocalInstance;
 use std::sync::{Arc, RwLock};
 use tracing::{info, warn};
 use wyrm_auth::Auth;
@@ -43,16 +43,13 @@ pub async fn start_server() -> WyrmResult<()> {
     let auth = web::Data::new(auth);
 
     let local_instance = LocalInstance::get(&db_pool).await?;
-
-    let rs = RuntimeSettings::from(&local_instance);
-
-    let runtime_settings = Arc::new(RwLock::new(rs));
+    let local_instance = Arc::new(RwLock::new(local_instance));
 
     let (tx, rx) = tokio::sync::mpsc::channel::<WorkerCommand>(1);
 
     let ctx = web::Data::new(WyrmContext {
         db_pool: db_pool.clone(),
-        runtime_settings: runtime_settings.clone(),
+        local_instance: local_instance.clone(),
         worker_tx: tx,
         run_as_demo: startup_conf.run_as_demo,
     });
@@ -60,7 +57,7 @@ pub async fn start_server() -> WyrmResult<()> {
     scheduled_tasks::spawn(db_pool.clone());
 
     tokio::spawn(async move {
-        let mut rss_worker = FeedWorker::new(db_pool, runtime_settings);
+        let mut rss_worker = FeedWorker::new(db_pool, local_instance);
         let _ = rss_worker.run(rx).await;
     });
 

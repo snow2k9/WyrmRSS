@@ -1,6 +1,6 @@
-//! URL handling: the form to store and the URL to fetch, per runtime settings.
+//! URL handling: the form to store and the URL to fetch, per instance settings.
 use crate::{http::private_addresses, rsshub};
-use database::utils::runtime_settings::RuntimeSettings;
+use database::models::instance::LocalInstance;
 use reqwest::Url;
 use url::Origin;
 use wyrm_utils::{
@@ -15,12 +15,12 @@ pub struct UrlResolver {
     trusted_origins: Vec<Origin>,
 }
 
-impl From<&RuntimeSettings> for UrlResolver {
-    fn from(s: &RuntimeSettings) -> Self {
+impl From<&LocalInstance> for UrlResolver {
+    fn from(i: &LocalInstance) -> Self {
         UrlResolver {
-            rsshub_instance: s.rsshub_instance.clone(),
-            allow_private_addresses: s.allow_private_addresses,
-            trusted_origins: private_addresses::trusted_origins(s),
+            rsshub_instance: i.rsshub_instance.clone(),
+            allow_private_addresses: i.allow_private_addresses,
+            trusted_origins: private_addresses::trusted_origins(i),
         }
     }
 }

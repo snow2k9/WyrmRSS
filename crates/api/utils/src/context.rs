@@ -1,8 +1,7 @@
 use database::{
     DatabasePool,
-    models::host_credential::HostCredential,
+    models::{host_credential::HostCredential, instance::LocalInstance},
     newtypes::UserId,
-    utils::runtime_settings::RuntimeSettings,
 };
 use std::sync::{Arc, RwLock};
 use tokio::sync::mpsc::Sender;
@@ -17,10 +16,8 @@ use wyrm_utils::result::WyrmResult;
 pub struct WyrmContext {
     /// Async database connection pool.
     pub db_pool: DatabasePool,
-    /// Runtime settings loaded from the database. Shared between RSS worker
-    /// and actix handlers threads so that setting updates take effect
-    /// immediately without a restart.
-    pub runtime_settings: Arc<RwLock<RuntimeSettings>>,
+    /// Instance settings, shared with the RSS worker so admin updates apply without a restart.
+    pub local_instance: Arc<RwLock<LocalInstance>>,
     /// Channel to send commands to the background RSS worker.
     pub worker_tx: Sender<WorkerCommand>,
     /// Whether or not this server is running in demo mode.
@@ -30,18 +27,18 @@ pub struct WyrmContext {
 }
 
 impl WyrmContext {
-    /// Builds an HTTP client from the runtime settings and the user's
+    /// Builds an HTTP client from the instance settings and the user's
     /// host credentials, for feed discovery and icon fetches.
     pub async fn http(&self, user_id: UserId) -> WyrmResult<HttpClient> {
         let user_creds = HostCredential::get_all_for_user(&self.db_pool, user_id).await?;
-        let http = HttpClient::new(&HttpConfig::from(&*self.runtime_settings.read()?))?;
+        let http = HttpClient::new(&HttpConfig::from(&*self.local_instance.read()?))?;
 
         Ok(http.with_credentials(user_creds))
     }
 
-    /// Builds a feed URL resolver from the runtime settings.
+    /// Builds a feed URL resolver from the instance settings.
     pub fn url_resolver(&self) -> WyrmResult<UrlResolver> {
-        Ok(UrlResolver::from(&*self.runtime_settings.read()?))
+        Ok(UrlResolver::from(&*self.local_instance.read()?))
     }
 
     /// Deny request if server is running in demo mode.

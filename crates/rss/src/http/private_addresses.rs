@@ -1,4 +1,4 @@
-use database::utils::runtime_settings::RuntimeSettings;
+use database::models::instance::LocalInstance;
 use reqwest::{Response, Url};
 use reqwest_middleware::Result;
 use reqwest_retry::{
@@ -13,10 +13,10 @@ use url::Origin;
 use wyrm_utils::error::{HttpClientError, WyrmError};
 
 /// Origins (scheme, host and port) reachable even when private addresses are blocked.
-pub(crate) fn trusted_origins(settings: &RuntimeSettings) -> Vec<Origin> {
+pub(crate) fn trusted_origins(local_instance: &LocalInstance) -> Vec<Origin> {
     // The admin may run a private RSSHub instance.
     // Other trusted origins in the future go here.
-    settings
+    local_instance
         .rsshub_instance
         .as_deref()
         .and_then(|instance| Url::parse(instance).ok())

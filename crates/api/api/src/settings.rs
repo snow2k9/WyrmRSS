@@ -86,7 +86,7 @@ pub async fn import(
     // http timeout to land so the frontend's refetch right after this
     // response already sees the imported posts and their icons. A huge
     // import may take longer; the frontend polls again as a safety net.
-    let http_timeout = ctx.runtime_settings.read()?.http_timeout_secs;
+    let http_timeout = ctx.local_instance.read()?.http_timeout_secs;
     let _ = tokio::time::timeout(Duration::from_secs(http_timeout as u64), rx).await;
 
     Ok(HttpResponse::NoContent().finish())

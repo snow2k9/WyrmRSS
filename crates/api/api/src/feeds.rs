@@ -56,7 +56,7 @@ pub async fn icon(
 /// Polls the user's feeds now. Replies 200 when they're done, or 202 if they're
 /// still running when the HTTP timeout runs out.
 pub async fn poll(user: AuthenticatedUser, ctx: Data<WyrmContext>) -> WyrmResult<HttpResponse> {
-    let interval = ctx.runtime_settings.read()?.manual_poll_interval_secs;
+    let interval = ctx.local_instance.read()?.manual_poll_interval_secs;
 
     // Refused when the user refreshed less than `manual_poll_interval_secs` ago.
     if !LocalUser::try_start_manual_poll(&ctx.db_pool, user.id, interval).await? {
@@ -84,7 +84,7 @@ pub async fn poll(user: AuthenticatedUser, ctx: Data<WyrmContext>) -> WyrmResult
         .map_err(|_| WyrmError::WorkerError("feed worker channel closed".into()))?;
 
     // Waits up to the HTTP timeout, then the poll keeps running in the background.
-    let http_timeout = ctx.runtime_settings.read()?.http_timeout_secs;
+    let http_timeout = ctx.local_instance.read()?.http_timeout_secs;
     match tokio::time::timeout(Duration::from_secs(http_timeout as u64), rx).await {
         Ok(Ok(())) => Ok(HttpResponse::Ok().finish()),
         // The worker task ended without replying.

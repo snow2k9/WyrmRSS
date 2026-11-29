@@ -330,10 +330,7 @@ async fn deleting_a_feed_cascades_to_posts() {
 
 #[tokio::test]
 async fn rsshub_instance_persists_and_partial_updates_preserve_it() {
-    use database::{
-        models::instance::{LocalInstance, LocalInstanceUpdateForm},
-        utils::runtime_settings::RuntimeSettings,
-    };
+    use database::models::instance::{LocalInstance, LocalInstanceUpdateForm};
 
     fn form(instance: Option<Option<&str>>) -> LocalInstanceUpdateForm {
         LocalInstanceUpdateForm {
@@ -366,10 +363,6 @@ async fn rsshub_instance_persists_and_partial_updates_preserve_it() {
         Some("https://example.com/rsshub")
     );
     assert_eq!(saved.http_user_agent.as_deref(), Some("custom-agent"));
-    assert_eq!(
-        RuntimeSettings::from(&saved).rsshub_instance,
-        saved.rsshub_instance
-    );
     let mut unrelated = form(None);
     unrelated.http_retries = Some(saved.http_retries + 1);
     let unchanged = LocalInstance::update(&db.pool, unrelated).await.unwrap();

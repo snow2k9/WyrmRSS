@@ -11,11 +11,11 @@ use database::{
     models::{
         feed::{Feed, FeedUpdateForm},
         host_credential::HostCredential,
+        instance::LocalInstance,
         post::{Post, PostInsertForm},
         webhook::Webhook,
     },
     newtypes::UserId,
-    utils::runtime_settings::RuntimeSettings,
     views,
 };
 use futures::future::join_all;
@@ -48,7 +48,7 @@ pub enum WorkerCommand {
         reply: tokio::sync::oneshot::Sender<()>,
         feed: Feed,
     },
-    /// Reload runtime settings (e.g. HTTP client config) without restarting the
+    /// Reload instance settings (e.g. HTTP client config) without restarting the
     /// worker. The poll schedule only restarts if `feed_poll_interval_secs` changed.
     Reconfigure,
 }
@@ -62,7 +62,7 @@ pub enum WorkerCommand {
 #[derive(Clone)]
 pub struct FeedWorker {
     pub db_pool: DatabasePool,
-    pub runtime_settings: Arc<RwLock<RuntimeSettings>>,
+    pub local_instance: Arc<RwLock<LocalInstance>>,
     /// Max feeds fetched at once, across all polls.
     semaphore: Arc<Semaphore>,
     /// Feeds currently being polled.
@@ -70,14 +70,14 @@ pub struct FeedWorker {
 }
 
 impl FeedWorker {
-    pub fn new(pool: DatabasePool, runtime_settings: Arc<RwLock<RuntimeSettings>>) -> Self {
+    pub fn new(pool: DatabasePool, local_instance: Arc<RwLock<LocalInstance>>) -> Self {
         // Each in-flight feed holds ~1 pool connection. Reserve headroom so parallel
         // polling can never starve the API handlers of the shared pool.
         let permits = (pool.status().max_size / 2).max(1);
         let semaphore = Arc::new(Semaphore::new(permits));
         Self {
             db_pool: pool,
-            runtime_settings,
+            local_instance,
             semaphore,
             polling_feeds: Arc::new(Mutex::new(HashSet::new())),
         }
@@ -140,7 +140,7 @@ impl FeedWorker {
     async fn poll_user_feeds(&self, user_id: UserId) -> WyrmResult<()> {
         let feeds = Feed::get_all_for_user(&self.db_pool, user_id).await?;
 
-        let resolver = UrlResolver::from(&*self.runtime_settings.read()?);
+        let resolver = UrlResolver::from(&*self.local_instance.read()?);
 
         let pollable: Vec<Feed> = feeds
             .into_iter()
@@ -162,7 +162,7 @@ impl FeedWorker {
     async fn poll_all_feeds(&self) -> WyrmResult<()> {
         let feeds = Feed::get_all(&self.db_pool).await?;
 
-        let resolver = UrlResolver::from(&*self.runtime_settings.read()?);
+        let resolver = UrlResolver::from(&*self.local_instance.read()?);
 
         let due_feeds: Vec<Feed> = feeds
             .into_iter()
@@ -195,7 +195,7 @@ impl FeedWorker {
             return Ok(());
         }
 
-        let resolver = UrlResolver::from(&*self.runtime_settings.read()?);
+        let resolver = UrlResolver::from(&*self.local_instance.read()?);
 
         let credentials = match user_id {
             Some(user_id) => HostCredential::get_all_for_user(&self.db_pool, user_id).await?,
@@ -210,8 +210,8 @@ impl FeedWorker {
         }
 
         // One client per feed owner, holding only that owner's credentials.
-        // Built from in-memory runtime settings, as settings may have been updated.
-        let http_base = HttpClient::new(&HttpConfig::from(&*self.runtime_settings.read()?))?;
+        // Built from the in-memory instance settings, as an admin may have updated them.
+        let http_base = HttpClient::new(&HttpConfig::from(&*self.local_instance.read()?))?;
         let mut clients: HashMap<UserId, HttpClient> = HashMap::new();
         for owner in feeds.iter().map(|(f, _)| f.user_id) {
             clients.entry(owner).or_insert_with(|| {
@@ -250,7 +250,7 @@ impl FeedWorker {
     }
 
     fn poll_interval(&self) -> WyrmResult<Duration> {
-        let interval = self.runtime_settings.read()?.feed_poll_interval_secs;
+        let interval = self.local_instance.read()?.feed_poll_interval_secs;
         Ok(Duration::from_secs(interval as u64))
     }
 }

@@ -89,7 +89,7 @@ pub async fn create(
         })
         .await;
 
-    let http_timeout = ctx.runtime_settings.read()?.http_timeout_secs;
+    let http_timeout = ctx.local_instance.read()?.http_timeout_secs;
     let _ = tokio::time::timeout(Duration::from_secs(http_timeout as u64), rx).await;
 
     Ok(Json(feed))

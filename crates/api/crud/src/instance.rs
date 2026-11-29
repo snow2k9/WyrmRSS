@@ -4,12 +4,9 @@ use actix_web::{
     web::{Data, Json},
 };
 use api_utils::{context::WyrmContext, responses::instance::LocalInstanceResponse};
-use database::{
-    models::{
-        feed::Feed,
-        instance::{LocalInstance, LocalInstanceUpdateForm, RegistrationMode},
-    },
-    utils::runtime_settings::RuntimeSettings,
+use database::models::{
+    feed::Feed,
+    instance::{LocalInstance, LocalInstanceUpdateForm, RegistrationMode},
 };
 use serde::Deserialize;
 use wyrm_auth::{
@@ -91,10 +88,10 @@ pub async fn update(
         Feed::clear_rsshub_validators(&ctx.db_pool).await?;
     }
 
-    *ctx.runtime_settings.write()? = RuntimeSettings::from(&instance);
+    *ctx.local_instance.write()? = instance.clone();
 
     // Interrupts the worker's sleep so it reconfigures now. Safe to drop, since
-    // runtime_settings is already updated and the worker reads it next iteration.
+    // local_instance is already updated and the worker reads it next iteration.
     let _ = ctx.worker_tx.try_send(WorkerCommand::Reconfigure);
 
     Ok(Json(LocalInstanceResponse::new(instance, true)))

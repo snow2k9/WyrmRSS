@@ -28,7 +28,7 @@ pub enum RegistrationMode {
     Open,
 }
 
-#[derive(Queryable, Selectable)]
+#[derive(Clone, Queryable, Selectable)]
 #[diesel(table_name = schema::local_instance)]
 #[diesel(check_for_backend(crate::Backend))]
 pub struct LocalInstance {

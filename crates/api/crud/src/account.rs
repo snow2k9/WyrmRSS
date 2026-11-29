@@ -6,7 +6,7 @@ use actix_web::{
 };
 use api_utils::context::WyrmContext;
 use database::models::{
-    instance::{LocalInstance, RegistrationMode},
+    instance::RegistrationMode,
     local_user::{LocalUser, LocalUserInsertForm, LocalUserUpdateForm},
 };
 use serde::Deserialize;
@@ -62,9 +62,7 @@ pub async fn register(
 
     sessions.check_csrf(&req)?;
 
-    let registration_mode = LocalInstance::get(&ctx.db_pool).await?.registration_mode;
-
-    if registration_mode == RegistrationMode::Closed {
+    if ctx.local_instance.read()?.registration_mode == RegistrationMode::Closed {
         return Err(WyrmError::Auth(RegistrationClosed));
     }
 
