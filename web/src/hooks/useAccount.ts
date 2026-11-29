@@ -9,6 +9,7 @@ export function useAccount() {
   return useQuery({
     queryKey: accountKey,
     queryFn: getAccount,
+    staleTime: Infinity,
   });
 }
 
