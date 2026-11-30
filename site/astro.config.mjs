@@ -24,6 +24,8 @@ export default defineConfig({
         { label: 'Configuration', items: [{ autogenerate: { directory: 'configuration' } }] },
         { label: 'Guides', items: [{ autogenerate: { directory: 'guides' } }] },
         { label: 'Integrations', items: [{ autogenerate: { directory: 'integrations' } }] },
+        { label: 'Contributing', items: [{ autogenerate: { directory: 'contributing' } }] },
+        { label: 'Design', items: [{ autogenerate: { directory: 'design' } }] },
       ],
     }),
   ],

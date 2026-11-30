@@ -6,8 +6,10 @@ sidebar:
 ---
 
 Wyrm is a free, self-hosted RSS and Atom reader for web and mobile,
-also available as a desktop app. Want to look around first? Try the
-[live demo](https://demo.wyrmrss.com).
+also available as a desktop app. A server can host several
+[accounts](/configuration/accounts/), each with its own feeds and settings.
+
+Try the [live demo](https://demo.wyrmrss.com).
 
 ## Choose an install method
 
