@@ -27,6 +27,9 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     if (callbackError === "oidc_already_linked") {
       return "This identity is already linked to another account.";
     }
+    if (callbackError === "demo_restricted") {
+      return "That's disabled in the demo.";
+    }
     return null;
   });
 

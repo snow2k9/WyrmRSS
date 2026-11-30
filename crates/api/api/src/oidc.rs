@@ -28,9 +28,20 @@ pub struct OidcCallbackQuery {
     error: Option<String>,
 }
 
-pub async fn login(query: Query<OidcLoginQuery>, auth: Data<Auth>) -> WyrmResult<HttpResponse> {
+pub async fn login(
+    query: Query<OidcLoginQuery>,
+    auth: Data<Auth>,
+    ctx: Data<WyrmContext>,
+) -> WyrmResult<HttpResponse> {
     let oidc = auth.oidc()?;
     let OidcLoginQuery { return_to, link } = query.into_inner();
+
+    if link && ctx.run_as_demo {
+        return Ok(HttpResponse::SeeOther()
+            .insert_header((header::LOCATION, "/?auth_error=demo_restricted"))
+            .insert_header((header::CACHE_CONTROL, "no-store"))
+            .finish());
+    }
 
     let (location, cookie) = match oidc.begin_login(return_to, link).await {
         Ok((url, cookie)) => (url.to_string(), Some(cookie)),
