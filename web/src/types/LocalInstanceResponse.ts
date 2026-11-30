@@ -10,6 +10,10 @@ export type LocalInstanceResponse = {
  */
 is_setup: boolean, 
 /**
+ * Whether this instance is running in demo mode.
+ */
+run_as_demo: boolean, 
+/**
  * Who can create an account.
  */
 registration_mode: RegistrationMode, 

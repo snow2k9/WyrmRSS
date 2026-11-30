@@ -2,10 +2,7 @@ use actix_web::{
     HttpResponse,
     web::{self, Data, Json},
 };
-use api_utils::{
-    context::WyrmContext,
-    responses::{settings::SettingsResponse, xml::XmlResponse},
-};
+use api_utils::{context::WyrmContext, responses::xml::XmlResponse};
 use database::{
     models::{
         feed::{DisplayMode, Feed, FeedInsertForm},
@@ -26,15 +23,9 @@ use wyrm_utils::{
     result::WyrmResult,
 };
 
-pub async fn get(
-    user: AuthenticatedUser,
-    ctx: Data<WyrmContext>,
-) -> WyrmResult<Json<SettingsResponse>> {
+pub async fn get(user: AuthenticatedUser, ctx: Data<WyrmContext>) -> WyrmResult<Json<Settings>> {
     let settings = Settings::get(&ctx.db_pool, user.id).await?;
-    Ok(Json(SettingsResponse {
-        settings,
-        run_as_demo: ctx.run_as_demo,
-    }))
+    Ok(Json(settings))
 }
 
 /// Imports feeds from a raw OPML request body. Duplicate and invalid URLs are

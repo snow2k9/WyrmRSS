@@ -94,7 +94,11 @@ pub async fn update(
     // local_instance is already updated and the worker reads it next iteration.
     let _ = ctx.worker_tx.try_send(WorkerCommand::Reconfigure);
 
-    Ok(Json(LocalInstanceResponse::new(instance, true)))
+    Ok(Json(LocalInstanceResponse::new(
+        instance,
+        true,
+        ctx.run_as_demo,
+    )))
 }
 
 /// Sets up a new instance: checks the setup token from the server log, gives the

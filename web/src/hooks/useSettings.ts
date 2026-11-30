@@ -16,7 +16,7 @@ export function useSettings() {
 
 /** True when the server runs as the public demo and rejects risky writes. */
 export function useDemoMode() {
-  return useSettings().data?.run_as_demo ?? false;
+  return useLocalInstance().data?.run_as_demo ?? false;
 }
 
 /** Name of the integration this feed depends on while it's off (the worker skips it), else null. */

@@ -2,6 +2,7 @@ import { type SubmitEvent, useState } from "react";
 import { login, register, startOidcLink } from "../../api/auth";
 import { useLocalInstance } from "../../hooks/useLocalInstance";
 import { useNewPassword } from "../../hooks/useNewPassword";
+import { useDemoMode } from "../../hooks/useSettings";
 import { useTheme } from "../../hooks/useTheme";
 import { ENDPOINTS } from "../../utils/api";
 import { AUTH } from "../../utils/constants";
@@ -18,9 +19,10 @@ interface SignInScreenProps {
 export function SignInScreen({ methods, callbackError }: SignInScreenProps) {
   const { theme } = useTheme();
   const { data: instance } = useLocalInstance();
+  const demoMode = useDemoMode();
   const [signingUp, setSigningUp] = useState(false);
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [username, setUsername] = useState(demoMode ? AUTH.demoUsername : "");
+  const [password, setPassword] = useState(demoMode ? AUTH.demoPassword : "");
   const newPassword = useNewPassword();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(callbackError);
@@ -121,7 +123,8 @@ export function SignInScreen({ methods, callbackError }: SignInScreenProps) {
           <button
             type="button"
             className={passwordEnabled ? "btn" : "btn btn-primary"}
-            disabled={submitting}
+            disabled={submitting || demoMode}
+            title={demoMode ? "Unavailable in demo" : undefined}
             onClick={() => window.location.assign(oidcHref)}
           >
             Sign in with OpenID Connect

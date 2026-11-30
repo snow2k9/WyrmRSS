@@ -7,6 +7,8 @@ use serde::Serialize;
 pub struct LocalInstanceResponse {
     /// Whether the instance has been set up yet. Always true on desktop.
     pub is_setup: bool,
+    /// Whether this instance is running in demo mode.
+    pub run_as_demo: bool,
     /// Who can create an account.
     pub registration_mode: RegistrationMode,
     /// How often feeds are polled for new posts, in seconds.
@@ -28,9 +30,10 @@ pub struct LocalInstanceResponse {
 }
 
 impl LocalInstanceResponse {
-    pub fn new(instance: LocalInstance, signed_in: bool) -> Self {
+    pub fn new(instance: LocalInstance, signed_in: bool, run_as_demo: bool) -> Self {
         Self {
             is_setup: instance.is_setup,
+            run_as_demo,
             registration_mode: instance.registration_mode,
             feed_poll_interval_secs: instance.feed_poll_interval_secs,
             manual_poll_interval_secs: instance.manual_poll_interval_secs,

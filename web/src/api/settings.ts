@@ -1,18 +1,18 @@
-import type { SettingsResponse } from "../types/SettingsResponse";
+import type { Settings } from "../types/Settings";
 import type { UpdateSettings } from "../types/UpdateSettings";
 import { ENDPOINTS } from "../utils/api";
 import { fetchWithAuth } from "../utils/auth";
 import { json, noContent } from "../utils/response";
 
-export const getSettings = (): Promise<SettingsResponse> =>
-  fetchWithAuth(ENDPOINTS.settings.get()).then(json<SettingsResponse>);
+export const getSettings = (): Promise<Settings> =>
+  fetchWithAuth(ENDPOINTS.settings.get()).then(json<Settings>);
 
-export const updateSettings = (body: Partial<UpdateSettings>): Promise<SettingsResponse> =>
+export const updateSettings = (body: Partial<UpdateSettings>): Promise<Settings> =>
   fetchWithAuth(ENDPOINTS.settings.update(), {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-  }).then(json<SettingsResponse>);
+  }).then(json<Settings>);
 
 export const importOpml = (file: File): Promise<void> =>
   fetchWithAuth(ENDPOINTS.settings.import(), {

@@ -42,6 +42,9 @@ export const AUTH = {
   // Mirror the limits the server enforces in crates/auth/src/password.rs and username.rs.
   minPasswordLength: 8,
   usernameLength: { min: 3, max: 32 },
+  // Pre-filled on the sign-in screen when the server runs as the public demo.
+  demoUsername: "demo",
+  demoPassword: "demo1234",
 } as const;
 
 export const LAYOUT = {

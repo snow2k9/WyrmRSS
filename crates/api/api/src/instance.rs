@@ -17,5 +17,9 @@ pub async fn get(
     // The body depends on the session, so it must not be cached.
     Ok(HttpResponse::Ok()
         .insert_header((header::CACHE_CONTROL, "no-store"))
-        .json(LocalInstanceResponse::new(instance, signed_in)))
+        .json(LocalInstanceResponse::new(
+            instance,
+            signed_in,
+            ctx.run_as_demo,
+        )))
 }

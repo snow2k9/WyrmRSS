@@ -1,5 +1,5 @@
 use actix_web::web::{Data, Json};
-use api_utils::{context::WyrmContext, responses::settings::SettingsResponse};
+use api_utils::context::WyrmContext;
 use database::models::settings::{ReadMode, Settings, SettingsUpdateForm};
 use serde::Deserialize;
 use wyrm_auth::authenticated_user::AuthenticatedUser;
@@ -23,7 +23,7 @@ pub async fn update(
     user: AuthenticatedUser,
     Json(data): Json<UpdateSettings>,
     ctx: Data<WyrmContext>,
-) -> WyrmResult<Json<SettingsResponse>> {
+) -> WyrmResult<Json<Settings>> {
     ctx.deny_in_demo()?;
 
     let settings = Settings::update(
@@ -39,10 +39,7 @@ pub async fn update(
     )
     .await?;
 
-    Ok(Json(SettingsResponse {
-        settings,
-        run_as_demo: ctx.run_as_demo,
-    }))
+    Ok(Json(settings))
 }
 
 #[cfg(test)]
