@@ -31,6 +31,7 @@
 - **Read Later and archive**: save posts for later, archive the keepers, and search titles and descriptions
 - **Keyboard shortcuts**: move, open, mark, save and archive without the mouse, all rebindable
 - **Webhooks**: get notified about new posts on Discord, Slack or a custom endpoint
+- **Multiple accounts**: host several people on one server or keep it private
 - **OIDC sign-in**: optional sign-in through your identity provider
 - **Feeds behind authentication**: per-host basic auth or custom headers
 - **RSSHub**: follow sites without RSS through your own instance
@@ -60,12 +61,15 @@ Configuration and guides are on [wyrmrss.com](https://wyrmrss.com):
 
 - [Server configuration](https://wyrmrss.com/configuration/server/)
 - [Runtime settings](https://wyrmrss.com/configuration/runtime-settings/)
+- [Accounts](https://wyrmrss.com/configuration/accounts/)
 - [OpenID Connect (OIDC)](https://wyrmrss.com/configuration/oidc/)
 - [YouTube](https://wyrmrss.com/guides/youtube/)
 - [Filters](https://wyrmrss.com/guides/filters/)
 - [Feeds behind authentication](https://wyrmrss.com/guides/authenticated-feeds/)
 - [Subscription links](https://wyrmrss.com/guides/subscription-links/)
 - [RSSHub](https://wyrmrss.com/integrations/rsshub/)
+- [Contributing](https://wyrmrss.com/contributing/development/)
+- [Architecture](https://wyrmrss.com/design/architecture/)
 
 ## Stack
 
