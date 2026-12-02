@@ -10,7 +10,7 @@ use database::{
     DatabasePool,
     models::{
         local_user::LocalUser,
-        session::{Session, SessionInsertForm},
+        session::{AuthMethod, Session, SessionInsertForm},
     },
     newtypes::UserId,
 };
@@ -58,7 +58,12 @@ impl Authenticated {
 }
 
 impl SessionManager {
-    pub async fn create(&self, pool: &DatabasePool, user: LocalUser) -> WyrmResult<Authenticated> {
+    pub async fn create(
+        &self,
+        pool: &DatabasePool,
+        user: LocalUser,
+        auth_method: AuthMethod,
+    ) -> WyrmResult<Authenticated> {
         let token = generate_session_token();
         let now = Utc::now();
         let expires_at = now + SESSION_IDLE_TIMEOUT;
@@ -68,6 +73,7 @@ impl SessionManager {
             SessionInsertForm {
                 user_id: user.id,
                 token_hash: token_hash(&token),
+                auth_method,
                 expires_at,
                 last_seen_at: now,
             },

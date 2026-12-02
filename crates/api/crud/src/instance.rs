@@ -7,6 +7,7 @@ use api_utils::{context::WyrmContext, responses::instance::LocalInstanceResponse
 use database::models::{
     feed::Feed,
     instance::{LocalInstance, LocalInstanceUpdateForm, RegistrationMode},
+    session::AuthMethod,
 };
 use serde::Deserialize;
 use wyrm_auth::{
@@ -131,7 +132,9 @@ pub async fn setup(
 
     let admin = LocalInstance::complete_setup(&ctx.db_pool, username, password_hash).await?;
 
-    let authenticated = sessions.create(&ctx.db_pool, admin).await?;
+    let authenticated = sessions
+        .create(&ctx.db_pool, admin, AuthMethod::Password)
+        .await?;
 
     let mut response = HttpResponse::NoContent();
     authenticated.set_cookie(&mut response);

@@ -15,19 +15,9 @@ pub mod username;
 use crate::oidc::Oidc;
 use crate::session::SessionManager;
 use actix_web::HttpRequest;
-use database::DatabasePool;
-use serde::Serialize;
+use database::{DatabasePool, models::session::AuthMethod};
 use sha2::{Digest, Sha256};
 use wyrm_utils::{config::WyrmStartupConfig, result::WyrmResult};
-
-/// Sign-in methods enabled on this instance, as reported to the frontend.
-#[derive(Serialize, ts_rs::TS)]
-#[serde(rename_all = "snake_case")]
-#[ts(rename_all = "snake_case", export)]
-pub enum AuthMethod {
-    Oidc,
-    Password,
-}
 
 pub struct Auth {
     desktop_key: Option<String>,
@@ -140,6 +130,8 @@ mod tests {
     #[cfg(feature = "oidc")]
     #[test]
     fn oidc_is_listed_with_password() {
+        use database::models::session::AuthMethod;
+
         let auth = Auth::new(&oidc_config()).expect("valid config");
         assert!(matches!(
             auth.methods().as_slice(),

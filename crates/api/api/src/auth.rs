@@ -1,7 +1,8 @@
 use actix_web::{HttpRequest, HttpResponse, http::header, web::Data};
 use api_utils::context::WyrmContext;
+use database::models::session::AuthMethod;
 use serde::Serialize;
-use wyrm_auth::{Auth, AuthMethod};
+use wyrm_auth::Auth;
 use wyrm_utils::result::WyrmResult;
 
 #[derive(Serialize, ts_rs::TS)]

@@ -20,7 +20,6 @@ serde = { workspace = true }
 serde_json = { workspace = true, optional = true }
 sha2 = { workspace = true }
 tokio = { workspace = true }
-ts-rs = { workspace = true }
 url = { workspace = true }
 wyrm_utils = { path = "../utils" }
 api_utils = { path = "../api/utils", default-features = false }

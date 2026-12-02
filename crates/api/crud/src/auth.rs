@@ -5,7 +5,7 @@ use actix_web::{
     web::{Data, Json},
 };
 use api_utils::context::WyrmContext;
-use database::models::local_user::LocalUser;
+use database::models::{local_user::LocalUser, session::AuthMethod};
 use serde::Deserialize;
 use wyrm_auth::{
     Auth,
@@ -54,7 +54,9 @@ pub async fn login(
         return Err(AuthError::InvalidCredentials.into());
     }
 
-    let authenticated = sessions.create(&ctx.db_pool, user).await?;
+    let authenticated = sessions
+        .create(&ctx.db_pool, user, AuthMethod::Password)
+        .await?;
 
     let mut response = HttpResponse::NoContent();
     authenticated.set_cookie(&mut response);

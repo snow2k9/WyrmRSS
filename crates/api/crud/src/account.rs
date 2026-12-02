@@ -8,6 +8,7 @@ use api_utils::context::WyrmContext;
 use database::models::{
     instance::RegistrationMode,
     local_user::{LocalUser, LocalUserInsertForm, LocalUserUpdateForm},
+    session::AuthMethod,
 };
 use serde::Deserialize;
 use wyrm_auth::{
@@ -86,7 +87,9 @@ pub async fn register(
             e => e,
         })?;
 
-    let authenticated = sessions.create(&ctx.db_pool, local_user).await?;
+    let authenticated = sessions
+        .create(&ctx.db_pool, local_user, AuthMethod::Password)
+        .await?;
 
     let mut response = HttpResponse::Created();
 

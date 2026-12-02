@@ -5,7 +5,10 @@ use actix_web::{
     web::{Data, Query},
 };
 use api_utils::context::WyrmContext;
-use database::models::local_user::{LocalUser, LocalUserUpdateForm};
+use database::models::{
+    local_user::{LocalUser, LocalUserUpdateForm},
+    session::AuthMethod,
+};
 use serde::Deserialize;
 use wyrm_auth::{Auth, oidc::CompletedLogin, session::Authenticated};
 use wyrm_utils::{
@@ -149,7 +152,9 @@ async fn sign_in(
         .await?
         .ok_or_else(|| AuthError::OidcSubjectNotLinked(subject.clone()))?;
 
-    let authenticated = sessions.create(&ctx.db_pool, user).await?;
+    let authenticated = sessions
+        .create(&ctx.db_pool, user, AuthMethod::Oidc)
+        .await?;
 
     Ok((return_to, authenticated))
 }

@@ -134,11 +134,16 @@ diesel::table! {
 }
 
 diesel::table! {
+    use diesel::sql_types::*;
+    use crate::models::session::AuthMethodMapping;
+
     sessions (token_hash) {
         token_hash -> Text,
         expires_at -> TimestamptzSqlite,
         last_seen_at -> TimestamptzSqlite,
         user_id -> Integer,
+        auth_method -> AuthMethodMapping,
+        created_at -> TimestamptzSqlite,
     }
 }
 

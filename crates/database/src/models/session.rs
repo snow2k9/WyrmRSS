@@ -2,7 +2,24 @@ use crate::{DatabasePool, newtypes::UserId, schema::sessions};
 use chrono::{DateTime, Utc};
 use diesel::prelude::*;
 use diesel_async::RunQueryDsl;
+use diesel_derive_enum::DbEnum;
+use serde::Serialize;
 use wyrm_utils::{error::WyrmError, result::WyrmResult};
+
+/// A way to sign in. Lists the methods enabled on this instance and records how each session signed
+/// in.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, DbEnum, Serialize, ts_rs::TS)]
+// SQLite uses a generated `AuthMethodMapping` instead, see the note on `ReadMode`.
+#[cfg_attr(
+    feature = "postgres",
+    ExistingTypePath = "crate::schema::sql_types::AuthMethod"
+)]
+#[serde(rename_all = "snake_case")]
+#[ts(rename_all = "snake_case", export)]
+pub enum AuthMethod {
+    Oidc,
+    Password,
+}
 
 #[derive(Queryable, Selectable)]
 #[diesel(table_name = sessions)]
@@ -11,8 +28,10 @@ pub struct Session {
     /// The user this session logs in as.
     pub user_id: UserId,
     pub token_hash: String,
+    pub auth_method: AuthMethod,
     pub expires_at: DateTime<Utc>,
     pub last_seen_at: DateTime<Utc>,
+    pub created_at: DateTime<Utc>,
 }
 
 impl Session {
@@ -106,6 +125,7 @@ impl Session {
 pub struct SessionInsertForm {
     pub user_id: UserId,
     pub token_hash: String,
+    pub auth_method: AuthMethod,
     pub expires_at: DateTime<Utc>,
     pub last_seen_at: DateTime<Utc>,
 }
@@ -137,6 +157,7 @@ mod tests {
         SessionInsertForm {
             token_hash: token_hash.to_owned(),
             user_id: UserId(1),
+            auth_method: AuthMethod::Password,
             expires_at,
             last_seen_at: hours_from_now(0),
         }
@@ -164,6 +185,7 @@ mod tests {
             .expect("find should succeed")
             .expect("active session should be found");
         assert_eq!(found.expires_at, expires_at);
+        assert_eq!(found.auth_method, AuthMethod::Password);
 
         let extended = hours_from_now(12);
         let refreshed = Session::refresh(&pool, &token_hash, extended)

@@ -114,8 +114,11 @@
          thumbnail_url -> Nullable<Text>,
      }
  }
-@@ -126,17 +135,20 @@
+@@ -126,19 +135,25 @@
  diesel::table! {
++    use diesel::sql_types::*;
++    use crate::models::session::AuthMethodMapping;
++
      sessions (token_hash) {
          token_hash -> Text,
 -        expires_at -> Timestamp,
@@ -123,6 +126,10 @@
 +        expires_at -> TimestamptzSqlite,
 +        last_seen_at -> TimestamptzSqlite,
          user_id -> Integer,
+-        auth_method -> Text,
+-        created_at -> Timestamp,
++        auth_method -> AuthMethodMapping,
++        created_at -> TimestamptzSqlite,
      }
  }
  
@@ -138,7 +145,7 @@
          expire_read_after_days -> Nullable<Integer>,
          expire_unread_after_days -> Nullable<Integer>,
          read_delay_secs -> Integer,
-@@ -152,13 +164,16 @@
+@@ -154,13 +169,16 @@
  }
  
  diesel::table! {

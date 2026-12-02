@@ -2,6 +2,10 @@
 
 pub mod sql_types {
     #[derive(diesel::query_builder::QueryId, diesel::sql_types::SqlType)]
+    #[diesel(postgres_type(name = "auth_method"))]
+    pub struct AuthMethod;
+
+    #[derive(diesel::query_builder::QueryId, diesel::sql_types::SqlType)]
     #[diesel(postgres_type(name = "display_mode"))]
     pub struct DisplayMode;
 
@@ -156,11 +160,16 @@ diesel::table! {
 }
 
 diesel::table! {
+    use diesel::sql_types::*;
+    use super::sql_types::AuthMethod;
+
     sessions (token_hash) {
         token_hash -> Text,
         expires_at -> Timestamptz,
         last_seen_at -> Timestamptz,
         user_id -> Int4,
+        auth_method -> AuthMethod,
+        created_at -> Timestamptz,
     }
 }
 
