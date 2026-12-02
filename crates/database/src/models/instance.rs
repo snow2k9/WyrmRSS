@@ -54,6 +54,8 @@ pub struct LocalInstance {
     pub manual_poll_interval_secs: i32,
     /// Lets feeds, icons and webhooks reach loopback and private networks.
     pub allow_private_addresses: bool,
+    /// Whether accounts can sign in with a password. Only enforced while OIDC is configured.
+    pub allow_password_login: bool,
 }
 
 impl LocalInstance {
@@ -125,6 +127,7 @@ pub struct LocalInstanceUpdateForm {
     pub http_user_agent: Option<Option<String>>,
     pub rsshub_instance: Option<Option<String>>,
     pub allow_private_addresses: Option<bool>,
+    pub allow_password_login: Option<bool>,
 }
 
 #[cfg(all(test, feature = "postgres"))]
@@ -144,6 +147,7 @@ mod tests {
             http_user_agent: None,
             rsshub_instance: None,
             allow_private_addresses: None,
+            allow_password_login: None,
         }
     }
 

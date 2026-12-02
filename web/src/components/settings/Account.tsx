@@ -139,7 +139,7 @@ function OidcLink({ linked }: { linked: boolean }) {
           className="btn"
           onClick={() => startOidcLink("/settings?tab=account")}
         >
-          {linked ? "Link a different identity" : "Link OIDC"}
+          {linked ? "Link a different identity" : "Link OpenID Connect"}
         </button>
       </div>
       <div className="account-form-status">

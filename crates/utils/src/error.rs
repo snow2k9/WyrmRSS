@@ -29,6 +29,8 @@ pub enum AuthError {
     AdminRequired,
     #[error("account registration is closed")]
     RegistrationClosed,
+    #[error("recent sign-in required")]
+    RecentSignInRequired,
 }
 
 #[derive(thiserror::Error, Debug)]
@@ -205,6 +207,9 @@ impl WyrmError {
                 StatusCode::SERVICE_UNAVAILABLE,
                 "authentication provider unavailable",
             ),
+            Self::Auth(AuthError::RecentSignInRequired) => {
+                (StatusCode::FORBIDDEN, "sign in again to make this change")
+            }
 
             // Requests
             Self::DemoRestricted => (StatusCode::FORBIDDEN, "api restricted in demo mode"),
@@ -225,6 +230,7 @@ impl WyrmError {
     fn code(&self) -> Option<&'static str> {
         match self {
             Self::DemoRestricted => Some("demo_restricted"),
+            Self::Auth(AuthError::RecentSignInRequired) => Some("recent_sign_in_required"),
             _ => None,
         }
     }

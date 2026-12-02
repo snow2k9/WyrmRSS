@@ -11,8 +11,10 @@ pub async fn get(
     ctx: Data<WyrmContext>,
     auth: Data<Auth>,
 ) -> WyrmResult<HttpResponse> {
-    let signed_in = auth.is_signed_in(&ctx.db_pool, &req).await?;
     let instance = LocalInstance::get(&ctx.db_pool).await?;
+    let signed_in = auth
+        .is_signed_in(&ctx.db_pool, &req, instance.allow_password_login)
+        .await?;
 
     // The body depends on the session, so it must not be cached.
     Ok(HttpResponse::Ok()

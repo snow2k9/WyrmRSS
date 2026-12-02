@@ -143,7 +143,20 @@ async fn sign_in(
         };
 
         let mut conn = ctx.db_pool.get().await?;
-        LocalUser::update(&mut conn, authenticated.user.id, form).await?;
+        let user = LocalUser::update(&mut conn, authenticated.user.id, form).await?;
+
+        // Sign-up's password session is blocked while password login is off. The user just
+        // signed in at the provider, so replace it with an OIDC session.
+        let allow_password_login = ctx.local_instance.read()?.allow_password_login;
+        let authenticated =
+            if auth.session_allowed(authenticated.user.sign_in.as_ref(), allow_password_login) {
+                authenticated
+            } else {
+                sessions.revoke(&ctx.db_pool, req).await?;
+                sessions
+                    .create(&ctx.db_pool, user, AuthMethod::Oidc)
+                    .await?
+            };
 
         return Ok((return_to, authenticated));
     }

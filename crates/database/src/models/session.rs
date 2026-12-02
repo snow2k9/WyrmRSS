@@ -35,13 +35,14 @@ pub struct Session {
 }
 
 impl Session {
-    pub async fn create(pool: &DatabasePool, form: SessionInsertForm) -> WyrmResult<()> {
+    pub async fn create(pool: &DatabasePool, form: SessionInsertForm) -> WyrmResult<Self> {
         let mut conn = pool.get().await?;
         diesel::insert_into(sessions::table)
             .values(&form)
-            .execute(&mut conn)
-            .await?;
-        Ok(())
+            .returning(Self::as_returning())
+            .get_result(&mut conn)
+            .await
+            .map_err(WyrmError::from)
     }
 
     /// The session for `token_hash`, if it exists and hasn't expired.

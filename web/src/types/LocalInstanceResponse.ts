@@ -48,4 +48,8 @@ rsshub_instance: string | null,
 /**
  * Lets feeds, icons and webhooks reach loopback and private networks.
  */
-allow_private_addresses: boolean | null, };
+allow_private_addresses: boolean | null, 
+/**
+ * Whether accounts can sign in with a password. Only enforced while OIDC is configured.
+ */
+allow_password_login: boolean, };

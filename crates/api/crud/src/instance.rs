@@ -51,6 +51,7 @@ pub struct UpdateLocalInstance {
     #[ts(optional, as = "Option<Option<String>>")]
     rsshub_instance: Option<Option<String>>,
     allow_private_addresses: Option<bool>,
+    allow_password_login: Option<bool>,
 }
 
 /// Updates instance-level configuration. Admins only.
@@ -62,6 +63,13 @@ pub async fn update(
     ctx.deny_in_demo()?;
 
     user.require_admin()?;
+
+    let previous = ctx.local_instance.read()?.clone();
+
+    // Turning password login off needs a recent OIDC sign-in, so admins can't lock themselves out.
+    if previous.allow_password_login && data.allow_password_login == Some(false) {
+        user.require_recent_sign_in(AuthMethod::Oidc)?;
+    }
 
     let form = LocalInstanceUpdateForm {
         registration_mode: data.registration_mode,
@@ -79,13 +87,12 @@ pub async fn update(
             })
             .transpose()?,
         allow_private_addresses: data.allow_private_addresses,
+        allow_password_login: data.allow_password_login,
     };
-
-    let previous_rsshub = LocalInstance::get(&ctx.db_pool).await?.rsshub_instance;
 
     let instance = LocalInstance::update(&ctx.db_pool, form).await?;
 
-    if instance.rsshub_instance != previous_rsshub {
+    if instance.rsshub_instance != previous.rsshub_instance {
         Feed::clear_rsshub_validators(&ctx.db_pool).await?;
     }
 

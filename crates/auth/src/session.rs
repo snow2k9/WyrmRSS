@@ -1,4 +1,4 @@
-use crate::authenticated_user::AuthenticatedUser;
+use crate::authenticated_user::{AuthenticatedUser, SignIn};
 use actix_web::{
     HttpRequest,
     HttpResponseBuilder,
@@ -68,7 +68,7 @@ impl SessionManager {
         let now = Utc::now();
         let expires_at = now + SESSION_IDLE_TIMEOUT;
 
-        Session::create(
+        let session = Session::create(
             pool,
             SessionInsertForm {
                 user_id: user.id,
@@ -81,7 +81,7 @@ impl SessionManager {
         .await?;
 
         Ok(Authenticated {
-            user: user.into(),
+            user: AuthenticatedUser::new(user, Some(SignIn::from(&session))),
             cookie: Some(self.cookie(token, expires_at)),
         })
     }
@@ -118,7 +118,7 @@ impl SessionManager {
         let now = Utc::now();
         if !needs_refresh(session.last_seen_at, now) {
             return Ok(Some(Authenticated {
-                user: user.into(),
+                user: AuthenticatedUser::new(user, Some(SignIn::from(&session))),
                 cookie: None,
             }));
         }
@@ -130,7 +130,7 @@ impl SessionManager {
         };
 
         Ok(Some(Authenticated {
-            user: user.into(),
+            user: AuthenticatedUser::new(user, Some(SignIn::from(&session))),
             cookie: Some(self.cookie(cookie.value().to_owned(), session.expires_at)),
         }))
     }

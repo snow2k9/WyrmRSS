@@ -49,7 +49,8 @@ export function SignInScreen({ methods, callbackError }: SignInScreenProps) {
 
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    void submit(false);
+    // Without password login, Enter on the sign-up form signs up and links OpenID Connect.
+    void submit(signingUp && !passwordEnabled);
   }
 
   function switchMode() {
@@ -59,8 +60,8 @@ export function SignInScreen({ methods, callbackError }: SignInScreenProps) {
 
   const passwordEnabled = methods.includes("password");
   const oidcEnabled = methods.includes("oidc");
-  // Sign-up creates a password account, so it needs password sign-in too.
-  const registrationOpen = passwordEnabled && instance?.registration_mode === "open";
+  // Without password login, sign-up still works by linking OpenID Connect.
+  const registrationOpen = instance?.registration_mode === "open";
   const ready = username.trim() !== "" && (signingUp ? newPassword.ready : password !== "");
   const returnTo = location.pathname + location.search + location.hash;
   const oidcHref = `${ENDPOINTS.auth.oidcLogin()}?${new URLSearchParams({ return_to: returnTo })}`;
@@ -73,7 +74,7 @@ export function SignInScreen({ methods, callbackError }: SignInScreenProps) {
           src={theme === "light" ? "/l-o-dark.svg" : "/l-o-light.svg"}
           alt="Wyrm-RSS"
         />
-        {passwordEnabled && (
+        {(passwordEnabled || signingUp) && (
           <>
             <label className="setup-field">
               Username
@@ -102,19 +103,21 @@ export function SignInScreen({ methods, callbackError }: SignInScreenProps) {
                 />
               </label>
             )}
-            <button type="submit" className="btn btn-primary" disabled={submitting || !ready}>
-              {signingUp
-                ? submitting ? "Signing up…" : "Sign up"
-                : submitting ? "Signing in…" : "Sign in"}
-            </button>
+            {passwordEnabled && (
+              <button type="submit" className="btn btn-primary" disabled={submitting || !ready}>
+                {signingUp
+                  ? submitting ? "Signing up…" : "Sign up"
+                  : submitting ? "Signing in…" : "Sign in"}
+              </button>
+            )}
             {oidcEnabled && signingUp && (
               <button
                 type="button"
-                className="btn"
+                className={passwordEnabled ? "btn" : "btn btn-primary"}
                 disabled={submitting || !ready}
                 onClick={() => void submit(true)}
               >
-                Sign up and link OIDC
+                Sign up and link OpenID Connect
               </button>
             )}
           </>

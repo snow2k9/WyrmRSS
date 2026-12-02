@@ -1,8 +1,11 @@
-import { type SubmitEvent, useState } from "react";
+import { type SubmitEvent, useContext, useState } from "react";
 import { isTauri } from "@tauri-apps/api/core";
+import { AuthContext } from "../../context/AuthContext";
+import { ConfirmPanel } from "../common/ConfirmPanel";
 import { useLocalInstance, useUpdateLocalInstance } from "../../hooks/useLocalInstance";
 import type { LocalInstanceResponse } from "../../types/LocalInstanceResponse";
 import type { RegistrationMode } from "../../types/RegistrationMode";
+import { ApiError } from "../../utils/error";
 
 const REGISTRATION_OPTIONS: { value: RegistrationMode; label: string }[] = [
   { value: "closed", label: "Closed" },
@@ -18,14 +21,30 @@ function LocalInstanceForm({ initial }: { initial: LocalInstanceResponse }) {
   const [retries, setRetries] = useState(String(initial.http_retries));
   const [userAgent, setUserAgent] = useState(initial.http_user_agent ?? "");
   const [allowPrivateAddresses, setAllowPrivateAddresses] = useState(initial.allow_private_addresses ?? false);
+  const [allowPasswordLogin, setAllowPasswordLogin] = useState(initial.allow_password_login);
   const update = useUpdateLocalInstance();
-  // Desktop is single-user, so registration doesn't apply there.
-  const showRegistration = !isTauri();
+  const { methods } = useContext(AuthContext);
+  const oidcConfigured = methods.includes("oidc");
+  // Desktop is single-user, so registration and sign-in methods don't apply there.
+  const isDesktop = isTauri();
+  // Turning password login off needs an OpenID Connect sign-in from the last few minutes.
+  const needsOidcSignIn = update.error instanceof ApiError && update.error.code === "recent_sign_in_required";
+
+  const [confirmingPasswordLogin, setConfirmingPasswordLogin] = useState(false);
 
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (initial.allow_password_login && !allowPasswordLogin) {
+      setConfirmingPasswordLogin(true);
+      return;
+    }
+    save();
+  }
+
+  function save() {
+    setConfirmingPasswordLogin(false);
     update.mutate({
-      registration_mode: showRegistration ? registrationMode : undefined,
+      registration_mode: isDesktop ? undefined : registrationMode,
       feed_poll_interval_secs: parseInt(pollInterval),
       manual_poll_interval_secs: parseInt(manualPollInterval),
       http_timeout_secs: parseInt(httpTimeout),
@@ -33,12 +52,13 @@ function LocalInstanceForm({ initial }: { initial: LocalInstanceResponse }) {
       http_retries: parseInt(retries),
       http_user_agent: userAgent.trim() || null,
       allow_private_addresses: allowPrivateAddresses,
+      allow_password_login: isDesktop ? undefined : allowPasswordLogin,
     });
   }
 
   return (
     <form className="settings-section" onSubmit={handleSubmit}>
-      {showRegistration && (
+      {!isDesktop && (
         <>
           <h2 className="settings-section-title">Registration</h2>
           <div className="settings-field">
@@ -60,6 +80,27 @@ function LocalInstanceForm({ initial }: { initial: LocalInstanceResponse }) {
             {registrationMode === "open"
               ? "Anyone who can reach this instance can create an account."
               : "No one can create an account."}
+          </p>
+
+          <h2 className="settings-section-title">Sign-in</h2>
+          <div className="settings-field">
+            <label>Allow password login</label>
+            <input
+              type="checkbox"
+              checked={allowPasswordLogin}
+              disabled={!oidcConfigured}
+              onChange={(e) => {
+                setAllowPasswordLogin(e.target.checked);
+                setConfirmingPasswordLogin(false);
+              }}
+            />
+          </div>
+          <p className="settings-hint">
+            {!oidcConfigured
+              ? "Requires OpenID Connect to be configured."
+              : allowPasswordLogin
+                ? "Accounts can sign in with a password or OpenID Connect."
+                : "Accounts can only sign in with OpenID Connect."}
           </p>
         </>
       )}
@@ -115,8 +156,23 @@ function LocalInstanceForm({ initial }: { initial: LocalInstanceResponse }) {
           {update.isPending ? "Saving…" : "Save"}
         </button>
         {update.isSuccess && <span className="settings-status settings-status-ok">Saved.</span>}
-        {update.isError && <span className="settings-status settings-status-err">Failed to save.</span>}
       </div>
+      {confirmingPasswordLogin && (
+        <ConfirmPanel
+          message="Users without a linked OpenID Connect account will be locked out."
+          confirmLabel="Turn off password login"
+          pending={update.isPending}
+          onConfirm={save}
+          onCancel={() => setConfirmingPasswordLogin(false)}
+        />
+      )}
+      {update.isError && (
+        <p className="settings-status settings-status-err">
+          {needsOidcSignIn
+            ? "Sign in with OpenID Connect again to turn off password login."
+            : "Failed to save."}
+        </p>
+      )}
       <p className="settings-hint">All changes take effect immediately.</p>
     </form>
   );

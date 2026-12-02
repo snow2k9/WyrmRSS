@@ -3,6 +3,7 @@ import { TbShieldDown, TbShieldUp, TbTrash } from "react-icons/tb";
 import { useAccount } from "../../hooks/useAccount";
 import { useAdminUsers, useDeleteUser, useUpdateUser } from "../../hooks/useAdminUsers";
 import type { AccountResponse } from "../../types/AccountResponse";
+import { ConfirmPanel } from "../common/ConfirmPanel";
 
 function formatJoined(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -75,17 +76,13 @@ function UserRow({ user, isSelf, isOnlyAdmin }: { user: AccountResponse; isSelf:
         </div>
       </div>
       {confirming === "delete" && (
-        <div className="settings-table-edit users-confirm">
-          <p>Delete {user.username} and all their feeds, folders, webhooks and saved posts? This can't be undone.</p>
-          <div className="settings-form-actions">
-            <button className="btn btn-primary" onClick={() => remove.mutate(user.id)} disabled={remove.isPending}>
-              {remove.isPending ? "Deleting…" : "Delete"}
-            </button>
-            <button className="btn btn-ghost" onClick={() => setConfirming(null)}>
-              Cancel
-            </button>
-          </div>
-        </div>
+        <ConfirmPanel
+          message={`Delete ${user.username} and all their feeds, folders, webhooks and saved posts? This can't be undone.`}
+          confirmLabel={remove.isPending ? "Deleting…" : "Delete"}
+          pending={remove.isPending}
+          onConfirm={() => remove.mutate(user.id)}
+          onCancel={() => setConfirming(null)}
+        />
       )}
       {confirming === "demote-self" && (
         <div className="settings-table-edit users-confirm">

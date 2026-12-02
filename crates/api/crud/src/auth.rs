@@ -29,6 +29,14 @@ pub async fn login(
     ctx: Data<WyrmContext>,
     auth: Data<Auth>,
 ) -> WyrmResult<HttpResponse> {
+    let allow_password_login = ctx.local_instance.read()?.allow_password_login;
+    if !auth
+        .methods(allow_password_login)
+        .contains(&AuthMethod::Password)
+    {
+        return Err(AuthError::AuthMethodDisabled("password".into()).into());
+    }
+
     let sessions = auth.sessions();
 
     sessions.check_csrf(&req)?;

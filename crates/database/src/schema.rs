@@ -111,6 +111,7 @@ diesel::table! {
         rsshub_instance -> Nullable<Text>,
         manual_poll_interval_secs -> Int4,
         allow_private_addresses -> Bool,
+        allow_password_login -> Bool,
     }
 }
 

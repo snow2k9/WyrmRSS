@@ -27,6 +27,8 @@ pub struct LocalInstanceResponse {
     pub rsshub_instance: Option<String>,
     /// Lets feeds, icons and webhooks reach loopback and private networks.
     pub allow_private_addresses: Option<bool>,
+    /// Whether accounts can sign in with a password. Only enforced while OIDC is configured.
+    pub allow_password_login: bool,
 }
 
 impl LocalInstanceResponse {
@@ -43,6 +45,7 @@ impl LocalInstanceResponse {
             http_user_agent: instance.http_user_agent,
             rsshub_instance: instance.rsshub_instance.filter(|_| signed_in),
             allow_private_addresses: signed_in.then_some(instance.allow_private_addresses),
+            allow_password_login: instance.allow_password_login,
         }
     }
 }

@@ -9,4 +9,4 @@ http_user_agent?: string | null,
 /**
  * Omitted = keep, `null` or blank = clear, value = set.
  */
-rsshub_instance?: string | null, allow_private_addresses?: boolean, };
+rsshub_instance?: string | null, allow_private_addresses?: boolean, allow_password_login?: boolean, };

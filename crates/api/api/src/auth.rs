@@ -17,12 +17,15 @@ pub async fn status(
     ctx: Data<WyrmContext>,
     auth: Data<Auth>,
 ) -> WyrmResult<HttpResponse> {
-    let signed_in = auth.is_signed_in(&ctx.db_pool, &req).await?;
+    let allow_password_login = ctx.local_instance.read()?.allow_password_login;
+    let signed_in = auth
+        .is_signed_in(&ctx.db_pool, &req, allow_password_login)
+        .await?;
 
     Ok(HttpResponse::Ok()
         .insert_header((header::CACHE_CONTROL, "no-store"))
         .json(AuthStatusResponse {
-            methods: auth.methods(),
+            methods: auth.methods(allow_password_login),
             signed_in,
         }))
 }

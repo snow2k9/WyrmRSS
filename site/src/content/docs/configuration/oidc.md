@@ -44,4 +44,24 @@ identifiers (`sub` claims).
 4. Restart the server. The public URL, issuer URL, and client ID are required.
    If you configure a subject allowlist, it must contain at least one subject.
    The server discovers the provider when a user starts OIDC sign-in. If the
-   provider is unavailable, accounts with a password can still sign in with it.
+   provider is unavailable, accounts with a password can still sign in with it,
+   unless you've [turned off password login](#turn-off-password-login).
+
+## Turn off password login
+
+Once OIDC works, you can make it the only way to sign in by turning off **Allow
+password login** in the instance settings.
+
+- You need to have signed in with OIDC in the last 10 minutes. If you haven't,
+  sign out, sign back in with OIDC and save again.
+- Accounts without a linked identity can't sign in until you turn password login
+  back on. **Users** in **Settings** shows how each account signs in, so link
+  everyone who needs access first.
+- Anyone signed in with a password is sent back to the sign-in screen.
+- If sign-up is open, new users sign up with **Sign up and link OpenID
+  Connect**. They pick a username and password, then link their identity. The
+  password only works if you turn password login back on.
+
+The setting only applies while OIDC is configured. If you lock yourself out,
+for example because your provider is down, remove the OIDC settings and restart
+the server. Password login works again.

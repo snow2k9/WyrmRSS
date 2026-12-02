@@ -16,7 +16,9 @@ The desktop app has no accounts. It signs you in automatically.
 
 By default, only the admin can sign in. Admins can open sign-up under
 **Instance** in **Settings**, which lets anyone who can reach the instance
-create an account from the sign-in screen. New accounts aren't admins.
+create an account with **Sign up** on the sign-in screen. New accounts aren't
+admins. If [password login is turned off](/configuration/oidc/#turn-off-password-login),
+new users can only sign up through **Sign up and link OpenID Connect**.
 
 If you open sign-up, consider keeping
 [private addresses](/configuration/runtime-settings/#private-addresses) blocked.
@@ -35,7 +37,7 @@ you:
 
 - **Change your password.** This signs you out everywhere else. If your account
   only uses OIDC, you can set a first password here.
-- **Link OIDC** to your account, if OIDC is configured.
+- **Link OpenID Connect** to your account, if OIDC is configured.
 - **Delete your account** and everything in it. You confirm with your password,
   or by typing your username if your account has no password. An instance always
   keeps at least one admin, so the only admin can't delete their account.
