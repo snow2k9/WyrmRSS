@@ -34,8 +34,8 @@ thumbnail_url?: string,
  */
 authors?: string, 
 /**
- * When the entry was published; defaults to insertion time if the feed
- * omits it.
+ * When the entry was published, or last updated if the feed omits the
+ * publish date. Defaults to insertion time if the feed gives neither.
  */
 published_at: string, 
 /**

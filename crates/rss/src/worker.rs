@@ -340,8 +340,8 @@ async fn fetch_and_store(
 
     // Insert oldest-first so serial ids ascend with publish date: post lists
     // sort by (created_at, id) and a whole batch shares one created_at, so
-    // insertion order is the display order within the batch. Entries without
-    // a publish date get NOW() from the column default, hence sort as newest.
+    // insertion order is the display order within the batch. Entries with
+    // neither a published nor an updated date get NOW(), hence sort as newest.
     let now = Utc::now();
     forms.sort_by_key(|f| f.published_at.unwrap_or(now));
 
