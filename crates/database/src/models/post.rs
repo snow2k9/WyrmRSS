@@ -52,8 +52,8 @@ pub struct Post {
     /// Comma-separated author list, each formatted as `name (email)` (or just
     /// `name`); `None` if the entry lists no authors.
     pub authors: Option<String>,
-    /// When the entry was published; defaults to insertion time if the feed
-    /// omits it.
+    /// When the entry was published, or last updated if the feed omits the
+    /// publish date. Defaults to insertion time if the feed gives neither.
     pub published_at: DateTime<Utc>,
     /// When the entry was last updated, if the feed provides it.
     pub updated_at: Option<DateTime<Utc>>,
@@ -423,7 +423,7 @@ impl PostInsertForm {
                         .join(", "),
                 )
             },
-            published_at: entry.published,
+            published_at: entry.published.or(entry.updated),
             updated_at: entry.updated,
             description: entry.summary.map(|s| s.content).or(media_description),
             content: entry.content.and_then(|c| c.body),
