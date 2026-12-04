@@ -118,6 +118,7 @@ export const PostItem = memo(function PostItem({ post, to, active, feed, showFee
           className={`post-item-read${!post.is_read ? " unread" : ""}`}
           onClick={handleReadToggle}
           aria-label={readLabel}
+          title={readLabel}
         >
           {mailIcon}
         </button>
@@ -135,7 +136,7 @@ export const PostItem = memo(function PostItem({ post, to, active, feed, showFee
       {card ? (
         <span className="post-item-main">
           {!isRead && (
-            <span className="post-item-unread-mark" aria-label="Unread" title="Unread">
+            <span className="post-item-unread-mark" aria-label="Unread">
               <HiMail />
             </span>
           )}
