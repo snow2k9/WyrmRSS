@@ -45,6 +45,7 @@ export function ArchiveReader({ postId, onClose, width }: Props) {
         className="pane-reader-archive archived"
         onClick={unarchiveAndClose}
         aria-label="Unarchive"
+        title="Unarchive"
       >
         <TbArchiveOff />
       </button>

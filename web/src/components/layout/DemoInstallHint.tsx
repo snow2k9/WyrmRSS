@@ -74,7 +74,7 @@ export function DemoInstallHint({ mobile }: { mobile: boolean }) {
   }
 
   const closeBtn = (
-    <button className="demo-install-close" onClick={dismiss} aria-label="Dismiss">
+    <button className="demo-install-close" onClick={dismiss} aria-label="Dismiss" title="Dismiss">
       <TbX />
     </button>
   );

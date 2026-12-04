@@ -130,6 +130,7 @@ export function FeedList() {
                   onClick={() => toggleExpanded(folder.id)}
                   aria-expanded={isOpen}
                   aria-label={isOpen ? `Collapse ${folder.name}` : `Expand ${folder.name}`}
+                  title={isOpen ? `Collapse ${folder.name}` : `Expand ${folder.name}`}
                 >
                   {isOpen ? <TbChevronDown /> : <TbChevronRight />}
                 </button>

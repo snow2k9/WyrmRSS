@@ -12,7 +12,11 @@ export function FeedFetchStatus({ feed }: { feed: Feed }) {
 
   const status = feed.last_fetched_at ? "healthy" : "never";
   return (
-    <span className="feed-fetch-status settings-table-meta" aria-label={`${status === "healthy" ? "Healthy" : "Not fetched"}: ${time}`}>
+    <span 
+      className="feed-fetch-status settings-table-meta" 
+      aria-label={`${status === "healthy" ? "Healthy" : "Not fetched"}: ${time}`}
+      title={`${status === "healthy" ? "Healthy" : "Not fetched"}: ${time}`}
+    >
       <span className={`feed-fetch-dot ${status}`} aria-hidden="true" />
       {time}
     </span>

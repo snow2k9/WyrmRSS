@@ -44,7 +44,7 @@ export function ReaderPane({ width, onClose, actions, isLoading, notFound, notFo
     <div className="pane pane-reader" style={{ width }}>
       <div className="pane-reader-header">
         {actions}
-        <button className="pane-reader-close" onClick={onClose} aria-label="Close reader">
+        <button className="pane-reader-close" onClick={onClose} aria-label="Close reader" title="Close reader">
           <TbX />
         </button>
       </div>
