@@ -54,7 +54,7 @@ export function PostSource({ html }: Props) {
             <h2 className="settings-section-title">Source</h2>
             <div className="post-source-actions">
               <button className="segmented-btn" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
-              <button className="pane-reader-close" onClick={() => dialogRef.current?.close()} aria-label="Close">
+              <button className="pane-reader-close" onClick={() => dialogRef.current?.close()} aria-label="Close" title="Close">
                 <TbX />
               </button>
             </div>

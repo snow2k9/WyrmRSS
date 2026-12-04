@@ -28,7 +28,7 @@ export function MobileLayout() {
     <div className="layout layout--mobile">
       <header className="mobile-topbar">
         {feed && (
-          <button className="mobile-topbar-btn" onClick={goBack} aria-label="Back">
+          <button className="mobile-topbar-btn" onClick={goBack} aria-label="Back" title="Back">
             <TbChevronLeft />
           </button>
         )}

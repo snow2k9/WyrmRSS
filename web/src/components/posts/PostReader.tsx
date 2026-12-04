@@ -99,6 +99,7 @@ export function PostReader({ postId, onClose, width }: Props) {
         className={`pane-reader-bookmark${post.bookmarked ? " bookmarked" : ""}`}
         onClick={toggleBookmarked}
         aria-label={post.bookmarked ? "Remove from read later" : "Read later"}
+        title={post.bookmarked ? "Remove from read later" : "Read later"}
       >
         {post.bookmarked ? <TbBookmarkFilled /> : <TbBookmark />}
       </button>
@@ -107,6 +108,7 @@ export function PostReader({ postId, onClose, width }: Props) {
         className={`pane-reader-archive${post.is_archived ? " archived" : ""}`}
         onClick={toggleArchived}
         aria-label={post.is_archived ? "Unarchive" : "Archive"}
+        title={post.is_archived ? "Unarchive" : "Archive"}
       >
         {post.is_archived ? <TbArchiveOff /> : <TbArchive />}
       </button>

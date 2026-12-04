@@ -135,7 +135,7 @@ export const PostItem = memo(function PostItem({ post, to, active, feed, showFee
       {card ? (
         <span className="post-item-main">
           {!isRead && (
-            <span className="post-item-unread-mark" aria-label="Unread">
+            <span className="post-item-unread-mark" aria-label="Unread" title="Unread">
               <HiMail />
             </span>
           )}
@@ -163,6 +163,7 @@ export const PostItem = memo(function PostItem({ post, to, active, feed, showFee
         className={`post-item-archive${post.is_archived ? " archived" : ""}`}
         onClick={handleArchiveToggle}
         aria-label={archiveLabel}
+        title={archiveLabel}
       >
         {archiveIcon}
       </button>
@@ -170,6 +171,7 @@ export const PostItem = memo(function PostItem({ post, to, active, feed, showFee
         className={`post-item-bookmark${post.bookmarked ? " bookmarked" : ""}`}
         onClick={handleBookmarkToggle}
         aria-label={bookmarkLabel}
+        title={bookmarkLabel}
       >
         {bookmarkIcon}
       </button>

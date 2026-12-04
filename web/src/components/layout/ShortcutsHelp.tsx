@@ -24,7 +24,7 @@ export function ShortcutsHelp() {
       <div className="shortcuts-help-content">
         <div className="shortcuts-help-header">
           <h2 className="settings-section-title">Keyboard shortcuts</h2>
-          <button className="pane-reader-close" onClick={() => dialogRef.current?.close()} aria-label="Close">
+          <button className="pane-reader-close" onClick={() => dialogRef.current?.close()} aria-label="Close" title="Close">
             <TbX />
           </button>
         </div>
