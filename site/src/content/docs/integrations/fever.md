@@ -21,10 +21,10 @@ you can set your Fever password there, and the username is your Wyrm username.
 
 ## Tested clients
 
-| App                                                   | Platform |
-| ----------------------------------------------------- | -------- |
-| [ReadKit](https://readkit.app)                        | iOS      |
-| [Unread](https://www.goldenhillsoftware.com/unread/) | iOS      |
+| App                                                  | Platform   |
+| ---------------------------------------------------- | ---------- |
+| [ReadKit](https://readkit.app)                       | iOS, macOS |
+| [Unread](https://www.goldenhillsoftware.com/unread/) | iOS, macOS |
 
 ## What syncs
 
