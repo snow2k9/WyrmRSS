@@ -316,12 +316,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "api_fever"
+version = "0.42.0"
+dependencies = [
+ "actix-web",
+ "api_utils",
+ "base64 0.22.1",
+ "chrono",
+ "database",
+ "serde",
+ "wyrm_auth",
+ "wyrm_utils",
+]
+
+[[package]]
 name = "api_routes"
 version = "0.42.0"
 dependencies = [
  "actix-web",
  "api_api",
  "api_crud",
+ "api_fever",
  "wyrm_auth",
 ]
 
@@ -3221,6 +3236,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "md-5"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69b6441f590336821bb897fb28fc622898ccceb1d6cea3fde5ea86b090c4de98"
+dependencies = [
+ "cfg-if",
+ "digest 0.11.3",
+]
+
+[[package]]
 name = "mediatype"
 version = "0.21.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5546,7 +5571,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -6893,6 +6918,7 @@ dependencies = [
  "database",
  "getrandom 0.4.3",
  "hex",
+ "md-5",
  "serde",
  "sha2 0.11.1",
  "tokio",

@@ -86,6 +86,7 @@ diesel::table! {
         manual_poll_interval_secs -> Integer,
         allow_private_addresses -> Bool,
         allow_password_login -> Bool,
+        fever_enabled -> Bool,
     }
 }
 
@@ -98,6 +99,7 @@ diesel::table! {
         is_admin -> Bool,
         created_at -> TimestamptzSqlite,
         last_manual_poll_at -> Nullable<TimestamptzSqlite>,
+        fever_api_key_hash -> Nullable<Text>,
     }
 }
 

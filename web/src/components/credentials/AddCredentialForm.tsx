@@ -4,7 +4,7 @@ import { useCreateHostCredential } from "../../hooks/useHostCredentials";
 import type { HostCredentialKind } from "../../types/HostCredentialKind";
 import { credentialFieldLabels } from "../../utils/hostCredential";
 import { CredentialHostHint } from "./CredentialHostHint";
-import { SecretInput } from "./SecretInput";
+import { PasswordInput } from "../common/PasswordInput";
 
 interface Props {
   onClose: () => void;
@@ -45,7 +45,7 @@ export function AddCredentialForm({ onClose }: Props) {
         autoComplete="off"
         required
       />
-      <SecretInput
+      <PasswordInput
         value={secret}
         onChange={(e) => setSecret(e.target.value)}
         placeholder={labels.secret}

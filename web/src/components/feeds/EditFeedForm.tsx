@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { TbToggleLeft, TbToggleRightFilled } from "react-icons/tb";
 import { useQueryClient } from "@tanstack/react-query";
 import { useUpdateFeed } from "../../hooks/useFeeds";
 import { useFolders } from "../../hooks/useFolders";
@@ -11,6 +10,7 @@ import type { WebhookId } from "../../types/WebhookId";
 import { FeedWebhooks } from "../webhooks/FeedWebhooks";
 import { FolderCombobox } from "../folders/FolderCombobox";
 import { DisplayModeSelect } from "./DisplayModeSelect";
+import { ToggleOption } from "../common/ToggleOption";
 import type { DisplayMode } from "../../types/DisplayMode";
 import { IS_TOUCH } from "../../utils/utils";
 
@@ -135,8 +135,10 @@ export function EditFeedForm({ feed, onClose }: Props) {
       />
       <FolderCombobox value={folder} onChange={setFolder} />
       <DisplayModeSelect value={displayMode} onChange={setDisplayMode} />
-      <label
-        className="feed-paused-option"
+      <ToggleOption
+        checked={paused || pausedBy !== null}
+        disabled={pausedBy !== null}
+        onChange={setPaused}
         title={
           pausedBy
             ? `Paused while the ${pausedBy} integration is off`
@@ -144,14 +146,7 @@ export function EditFeedForm({ feed, onClose }: Props) {
         }
       >
         Pause updates
-        <input
-          type="checkbox"
-          checked={paused || pausedBy !== null}
-          disabled={pausedBy !== null}
-          onChange={(e) => setPaused(e.target.checked)}
-        />
-        {paused || pausedBy ? <TbToggleRightFilled aria-hidden /> : <TbToggleLeft aria-hidden />}
-      </label>
+      </ToggleOption>
       <div className="url-filters">
         {urlFilters.map((filter, i) => (
           <div key={i} className="url-filter-row">

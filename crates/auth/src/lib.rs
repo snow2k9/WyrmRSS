@@ -2,6 +2,7 @@
 //! desktop key, the setup token, and the middleware for protected routes.
 pub mod authenticated_user;
 mod desktop_key;
+pub mod fever;
 #[cfg(feature = "oidc")]
 mod http;
 pub mod middleware;

@@ -6,7 +6,7 @@ import type { HostCredentialKind } from "../../types/HostCredentialKind";
 import { credentialFieldLabels } from "../../utils/hostCredential";
 import { IS_TOUCH } from "../../utils/utils";
 import { CredentialHostHint } from "./CredentialHostHint";
-import { SecretInput } from "./SecretInput";
+import { PasswordInput } from "../common/PasswordInput";
 
 interface Props {
   credential: HostCredential;
@@ -51,7 +51,7 @@ export function EditCredentialForm({ credential, onClose }: Props) {
         autoComplete="off"
         required
       />
-      <SecretInput
+      <PasswordInput
         value={secret}
         onChange={(e) => setSecret(e.target.value)}
         placeholder={kindChanged ? labels.secret : `${labels.secret} saved — type to replace`}

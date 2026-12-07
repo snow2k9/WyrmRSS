@@ -5,6 +5,7 @@ import { useAccount, useDeleteAccount, useUpdatePassword } from "../../hooks/use
 import { useNewPassword } from "../../hooks/useNewPassword";
 import type { AccountResponse } from "../../types/AccountResponse";
 import { AUTH } from "../../utils/constants";
+import { PasswordInput } from "../common/PasswordInput";
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Something went wrong. Please try again.";
@@ -40,8 +41,7 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
       {hasPassword && (
         <div className="settings-field">
           <label>Current password</label>
-          <input
-            type="password"
+          <PasswordInput
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
             autoComplete="current-password"
@@ -50,8 +50,7 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
       )}
       <div className="settings-field">
         <label>New password</label>
-        <input
-          type="password"
+        <PasswordInput
           value={newPassword.password}
           onChange={(e) => newPassword.setPassword(e.target.value)}
           autoComplete="new-password"
@@ -60,8 +59,7 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
       </div>
       <div className="settings-field">
         <label>Confirm new password</label>
-        <input
-          type="password"
+        <PasswordInput
           value={newPassword.confirm}
           onChange={(e) => newPassword.setConfirm(e.target.value)}
           autoComplete="new-password"

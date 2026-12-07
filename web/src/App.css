@@ -665,9 +665,9 @@ body.reader-resizing {
   align-self: flex-start;
 }
 
-/* Pause row: label left, toggle icon right. The real checkbox is visually
+/* ToggleOption: label left, toggle icon right. The real checkbox is visually
    hidden but keeps focus/keyboard behavior; the Tb toggle icon renders it. */
-.feed-paused-option {
+.toggle-option {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -697,7 +697,7 @@ body.reader-resizing {
   }
 }
 
-.feed-paused-option input[type="checkbox"] {
+.toggle-option input[type="checkbox"] {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -892,7 +892,6 @@ body.reader-resizing {
   margin: 0;
   line-height: 1.5;
 }
-
 .settings-status {
   font-size: 0.72rem;
   margin: 0;
@@ -933,6 +932,44 @@ body.reader-resizing {
       border-color: transparent;
     }
   }
+}
+
+/* A read-only value in a field row. */
+.settings-field-value {
+  flex: 1;
+  font-size: 0.72rem;
+  color: var(--text-h);
+  overflow-wrap: anywhere;
+}
+
+/* A read-only value that copies on click. */
+.settings-copy-value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: none;
+  /* Buttons take weight and line height from the OS theme, bold on GTK. */
+  font-family: var(--sans);
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  svg {
+    flex-shrink: 0;
+    color: var(--text);
+  }
+
+  &:hover svg {
+    color: var(--text-h);
+  }
+}
+
+/* Stretch like the plain inputs in a field row. */
+.settings-field .password-input {
+  flex: 1;
 }
 
 /* The text-input rule above stretches inputs; reset for checkboxes. */
@@ -1342,22 +1379,30 @@ body.reader-resizing {
   }
 }
 
-.secret-input {
+.password-input {
   position: relative;
+  display: flex;
 
-  /* Leave room for the toggle so text never runs under it. */
-  & input {
-    padding-right: 28px;
+  /* Leave room for the toggle. [type] for specificity, so form input rules can't override the padding. */
+  & input[type] {
+    flex: 1;
+    min-width: 0;
+    padding-right: 44px;
   }
 }
 
-.secret-input-toggle {
+/* Full height and 40px wide, so it's easy to hit on touch screens. */
+.password-input-toggle {
   position: absolute;
-  top: 50%;
-  right: 4px;
-  transform: translateY(-50%);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 40px;
+  font-size: 18px;
   display: flex;
-  padding: 2px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   background: none;
   border: none;
   color: var(--text);
@@ -2078,19 +2123,6 @@ body.reader-resizing {
   }
 }
 
-.setup-password {
-  display: flex;
-  gap: 6px;
-
-  input {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .btn {
-    flex: 0 0 auto;
-  }
-}
 
 /* ── Radar ──────────────────────────────────────────────────── */
 

@@ -1,5 +1,6 @@
 import type { AccountResponse } from "../types/AccountResponse";
 import type { DeleteAccount } from "../types/DeleteAccount";
+import type { UpdateFeverPassword } from "../types/UpdateFeverPassword";
 import type { UpdatePassword } from "../types/UpdatePassword";
 import { ENDPOINTS } from "../utils/api";
 import { fetchWithAuth } from "../utils/auth";
@@ -10,6 +11,13 @@ export const getAccount = (): Promise<AccountResponse> =>
 
 export const updatePassword = (body: UpdatePassword): Promise<void> =>
   fetchWithAuth(ENDPOINTS.account.password(), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  }).then(noContent);
+
+export const updateFeverPassword = (body: UpdateFeverPassword): Promise<void> =>
+  fetchWithAuth(ENDPOINTS.account.feverPassword(), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

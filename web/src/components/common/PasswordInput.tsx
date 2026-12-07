@@ -2,18 +2,18 @@ import { type ComponentProps, useState } from "react";
 import { TbEye, TbEyeOff } from "react-icons/tb";
 
 /** Password input with a show/hide toggle. */
-export function SecretInput(props: Omit<ComponentProps<"input">, "type">) {
+export function PasswordInput(props: Omit<ComponentProps<"input">, "type">) {
   const [visible, setVisible] = useState(false);
 
   return (
-    <div className="secret-input">
+    <div className="password-input">
       <input {...props} type={visible ? "text" : "password"} />
       <button
         type="button"
-        className="secret-input-toggle"
+        className="password-input-toggle"
         onClick={() => setVisible((v) => !v)}
         title={visible ? "Hide" : "Show"}
-        aria-label={visible ? "Hide secret" : "Show secret"}
+        aria-label={visible ? "Hide password" : "Show password"}
       >
         {visible ? <TbEyeOff /> : <TbEye />}
       </button>

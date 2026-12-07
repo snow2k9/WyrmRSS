@@ -11,6 +11,8 @@ pub struct AccountResponse {
     pub username: String,
     /// Whether the user can sign in with a password.
     pub has_password: bool,
+    /// Whether the user has a Fever password set.
+    pub has_fever_password: bool,
     /// Whether an OIDC identity is linked to the account.
     pub oidc_linked: bool,
     /// Whether the user can change instance settings.
@@ -27,6 +29,7 @@ impl From<LocalUser> for AccountResponse {
             id: user.id,
             username: user.username,
             has_password: user.password_hash.is_some(),
+            has_fever_password: user.fever_api_key_hash.is_some(),
             oidc_linked: user.oidc_subject.is_some(),
             is_admin: user.is_admin,
             last_manual_poll_at: user.last_manual_poll_at,

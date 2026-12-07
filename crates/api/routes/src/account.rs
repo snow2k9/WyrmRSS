@@ -9,6 +9,10 @@ pub fn config(cfg: &mut web::ServiceConfig) {
             .route(
                 "/password",
                 web::post().to(api_crud::account::update_password),
+            )
+            .route(
+                "/fever/password",
+                web::post().to(api_crud::account::update_fever_password),
             ),
     );
 }

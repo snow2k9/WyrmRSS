@@ -140,6 +140,7 @@ async fn sign_in(
             username: None,
             password_hash: None,
             oidc_subject: Some(subject),
+            fever_api_key_hash: None,
         };
 
         let mut conn = ctx.db_pool.get().await?;

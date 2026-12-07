@@ -1,0 +1,23 @@
+[package]
+name = "api_fever"
+version.workspace = true
+edition.workspace = true
+description.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+base64 = { workspace = true }
+serde = { workspace = true }
+chrono = { workspace = true }
+actix-web = { workspace = true }
+database = { path = "../../database", default-features = false }
+api_utils = { path = "../utils", default-features = false }
+wyrm_auth = { path = "../../auth", default-features = false }
+wyrm_utils = { path = "../../utils" }
+
+[features]
+default = ["postgres"]
+postgres = ["database/postgres", "api_utils/postgres", "wyrm_auth/postgres"]
+sqlite = ["database/sqlite", "api_utils/sqlite", "wyrm_auth/sqlite"]

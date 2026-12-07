@@ -8,6 +8,7 @@ import { ENDPOINTS } from "../../utils/api";
 import { AUTH } from "../../utils/constants";
 import { ApiError, throwApiError } from "../../utils/error";
 import type { AuthMethod } from "../../types/AuthMethod";
+import { PasswordInput } from "../common/PasswordInput";
 import { NewPasswordFields } from "./NewPasswordFields";
 
 interface SignInScreenProps {
@@ -94,8 +95,7 @@ export function SignInScreen({ methods, callbackError }: SignInScreenProps) {
             ) : (
               <label className="setup-field">
                 Password
-                <input
-                  type="password"
+                <PasswordInput
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"

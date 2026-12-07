@@ -14,12 +14,13 @@ use serde::Deserialize;
 use wyrm_auth::{
     Auth,
     authenticated_user::AuthenticatedUser,
+    fever,
     password::{hash_password, validate_password, verify_password},
     username::normalize_username,
 };
 use wyrm_utils::{
     error::{
-        AuthError::RegistrationClosed,
+        AuthError::{self, RegistrationClosed},
         DatabaseError::{Conflict, UniqueViolation},
         WyrmError,
     },
@@ -49,6 +50,13 @@ pub struct DeleteAccount {
 pub struct UpdatePassword {
     current_password: Option<String>,
     new_password: String,
+}
+
+#[derive(Deserialize, ts_rs::TS)]
+#[ts(export)]
+pub struct UpdateFeverPassword {
+    /// Separate from the account password.
+    password: String,
 }
 
 pub async fn register(
@@ -141,6 +149,7 @@ pub async fn update_password(
             username: None,
             password_hash: Some(password_hash),
             oidc_subject: None,
+            fever_api_key_hash: None,
         },
     )
     .await?;
@@ -201,4 +210,36 @@ pub async fn delete(
         .insert_header((header::CACHE_CONTROL, "no-store"))
         .cookie(cookie)
         .finish())
+}
+
+/// Sets the signed-in user's Fever password, which Fever apps sign in with.
+pub async fn update_fever_password(
+    user: AuthenticatedUser,
+    Json(data): Json<UpdateFeverPassword>,
+    ctx: Data<WyrmContext>,
+) -> WyrmResult<HttpResponse> {
+    ctx.deny_in_demo()?;
+
+    if !ctx.local_instance.read()?.fever_enabled {
+        return Err(AuthError::AuthMethodDisabled("fever".into()).into());
+    }
+
+    validate_password(&data.password)?;
+
+    let api_key = fever::api_key(&user.username, &data.password);
+
+    let mut conn = ctx.db_pool.get().await?;
+    LocalUser::update(
+        &mut conn,
+        user.id,
+        LocalUserUpdateForm {
+            username: None,
+            password_hash: None,
+            oidc_subject: None,
+            fever_api_key_hash: Some(fever::api_key_hash(&api_key)),
+        },
+    )
+    .await?;
+
+    Ok(HttpResponse::NoContent().finish())
 }

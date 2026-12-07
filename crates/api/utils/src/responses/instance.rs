@@ -29,6 +29,8 @@ pub struct LocalInstanceResponse {
     pub allow_private_addresses: Option<bool>,
     /// Whether accounts can sign in with a password. Only enforced while OIDC is configured.
     pub allow_password_login: bool,
+    /// Whether the Fever API is served at `/fever/`. Off by default.
+    pub fever_enabled: bool,
 }
 
 impl LocalInstanceResponse {
@@ -46,6 +48,7 @@ impl LocalInstanceResponse {
             rsshub_instance: instance.rsshub_instance.filter(|_| signed_in),
             allow_private_addresses: signed_in.then_some(instance.allow_private_addresses),
             allow_password_login: instance.allow_password_login,
+            fever_enabled: instance.fever_enabled,
         }
     }
 }

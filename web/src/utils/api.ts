@@ -87,6 +87,7 @@ export const ENDPOINTS = {
   account: {
     get: () => `${apiBase()}/account`,
     password: () => `${apiBase()}/account/password`,
+    feverPassword: () => `${apiBase()}/account/fever/password`,
     delete: () => `${apiBase()}/account`,
   },
   settings: {

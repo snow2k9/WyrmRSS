@@ -345,6 +345,7 @@ async fn rsshub_instance_persists_and_partial_updates_preserve_it() {
             rsshub_instance: instance.map(|value| value.map(String::from)),
             allow_private_addresses: None,
             allow_password_login: None,
+            fever_enabled: None,
         }
     }
 

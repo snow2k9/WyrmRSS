@@ -4,6 +4,7 @@ members = [
   "crates/auth",
   "crates/api/api",
   "crates/api/crud",
+  "crates/api/fever",
   "crates/api/routes",
   "crates/api/utils",
   "crates/database",
@@ -32,6 +33,7 @@ actix-files = "0.6.10"
 actix-web = "4.13.0"
 actix-web-httpauth = "0.8.2"
 argon2 = { version = "0.6.0", features = ["getrandom"] }
+base64 = "0.22.1"
 chrono = "0.4.44"
 config = "0.15.23"
 deadpool = "0.13.0"
@@ -49,6 +51,7 @@ futures = "0.3.32"
 getrandom = "0.4.2"
 hex = "0.4.3"
 libsqlite3-sys = { version = "0.38.2", features = ["bundled"] }
+md-5 = "0.11.0"
 openidconnect = { version = "4.1.0", default-features = false, features = [
   "timing-resistant-secret-traits",
 ] }

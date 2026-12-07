@@ -117,7 +117,6 @@ impl Feed {
             .await
             .map_err(WyrmError::from)
     }
-
     pub async fn create(pool: &DatabasePool, mut form: FeedInsertForm) -> WyrmResult<Self> {
         let mut conn = pool.get().await?;
         let conn = &mut *conn;

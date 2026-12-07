@@ -26,9 +26,13 @@ pub struct LocalUser {
     pub oidc_subject: Option<String>,
     /// Whether user is admin.
     pub is_admin: bool,
+    /// When the user was created.
     pub created_at: DateTime<Utc>,
     /// When the user last started a manual refresh, for the rate limit.
     pub last_manual_poll_at: Option<DateTime<Utc>>,
+    /// SHA-256 of the Fever api_key, md5("username:fever password").
+    /// `None` until the user sets a Fever password.
+    pub fever_api_key_hash: Option<String>,
 }
 
 impl LocalUser {
@@ -62,6 +66,21 @@ impl LocalUser {
         let mut conn = pool.get().await?;
         local_users::table
             .filter(local_users::oidc_subject.eq(subject))
+            .select(Self::as_select())
+            .first(&mut conn)
+            .await
+            .optional()
+            .map_err(WyrmError::from)
+    }
+
+    /// For the Fever API. None when no user has that key hash.
+    pub async fn get_by_fever_api_key_hash(
+        pool: &DatabasePool,
+        hash: &str,
+    ) -> WyrmResult<Option<Self>> {
+        let mut conn = pool.get().await?;
+        local_users::table
+            .filter(local_users::fever_api_key_hash.eq(hash))
             .select(Self::as_select())
             .first(&mut conn)
             .await
@@ -212,6 +231,8 @@ pub struct LocalUserUpdateForm {
     pub password_hash: Option<String>,
     /// The OIDC provider's `sub`. Replaces any subject already linked.
     pub oidc_subject: Option<String>,
+    /// SHA-256 of the Fever api_key. Replaces any key already set.
+    pub fever_api_key_hash: Option<String>,
 }
 
 #[cfg(all(test, feature = "postgres"))]

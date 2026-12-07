@@ -52,4 +52,8 @@ allow_private_addresses: boolean | null,
 /**
  * Whether accounts can sign in with a password. Only enforced while OIDC is configured.
  */
-allow_password_login: boolean, };
+allow_password_login: boolean, 
+/**
+ * Whether the Fever API is served at `/fever/`. Off by default.
+ */
+fever_enabled: boolean, };
