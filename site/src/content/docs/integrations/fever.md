@@ -19,6 +19,13 @@ please [open an issue](https://github.com/wyrmrss/WyrmRSS/issues).
 Admins turn on **Fever** in the **Integrations** section of **Settings**. Then
 you can set your Fever password there, and the username is your Wyrm username.
 
+## Tested clients
+
+| App                                                   | Platform |
+| ----------------------------------------------------- | -------- |
+| [ReadKit](https://readkit.app)                        | iOS      |
+| [Unread](https://www.goldenhillsoftware.com/unread/) | iOS      |
+
 ## What syncs
 
 Feeds, folders, posts, read state and saved items (Read later). Add and remove
