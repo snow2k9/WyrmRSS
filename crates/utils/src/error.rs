@@ -53,6 +53,8 @@ pub enum HttpClientError {
 pub enum HttpServerError {
     #[error("bind error: {0}")]
     BindError(#[from] std::io::Error),
+    #[error("run error: {0}")]
+    RunError(std::io::Error),
 }
 
 #[derive(thiserror::Error, Debug)]

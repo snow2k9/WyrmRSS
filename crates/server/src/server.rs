@@ -1,4 +1,4 @@
-use actix_web::{App, HttpServer, dev::ServerHandle, web};
+use actix_web::{App, HttpServer, dev::Server, web};
 use api_utils::context::WyrmContext;
 use database::models::instance::LocalInstance;
 use std::sync::{Arc, RwLock};
@@ -62,11 +62,10 @@ pub async fn start_server() -> WyrmResult<()> {
     });
 
     info!("Starting up HTTP server");
-    let server_handle = spin_up_http_server(startup_conf, ctx, auth)?;
+    let server = spin_up_http_server(startup_conf, ctx, auth)?;
 
-    tokio::select! {
-        _ = tokio::signal::ctrl_c() => server_handle.stop(true).await
-    }
+    // actix stops gracefully on SIGTERM, SIGINT or SIGQUIT (Ctrl-C on Windows).
+    server.await.map_err(HttpServerError::RunError)?;
 
     Ok(())
 }
@@ -75,7 +74,7 @@ fn spin_up_http_server(
     startup_conf: WyrmStartupConfig,
     ctx: web::Data<WyrmContext>,
     auth: web::Data<Auth>,
-) -> WyrmResult<ServerHandle> {
+) -> WyrmResult<Server> {
     let bind = startup_conf.bind;
     let port = startup_conf.port;
     let server = HttpServer::new(move || {
@@ -88,8 +87,5 @@ fn spin_up_http_server(
     .map_err(HttpServerError::BindError)?
     .run();
 
-    let h = server.handle();
-    tokio::spawn(server);
-
-    Ok(h)
+    Ok(server)
 }
