@@ -25,7 +25,7 @@ git clone git@github.com:wyrmrss/WyrmRSS.git
 Run the backend:
 
 ```bash
-cargo run -p server
+cargo run -p wyrm_server
 ```
 
 The server reads configuration from `config/wyrm.toml` in the working directory. Copy and edit the example:

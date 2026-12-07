@@ -81,7 +81,7 @@ jobs:
       - name: Test sqlite backend
         run: cargo test -p database --no-default-features --features sqlite --verbose
       - name: Check sqlite server build
-        run: cargo check -p server --no-default-features --features sqlite
+        run: cargo check -p wyrm_server --no-default-features --features sqlite
 
   migrations:
     needs: [changes]

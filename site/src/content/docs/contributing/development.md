@@ -56,7 +56,7 @@ The server runs database migrations on startup, so an empty database is enough.
 Start the backend from the repository root:
 
 ```bash
-cargo run -p server
+cargo run -p wyrm_server
 ```
 
 In a second terminal, start the frontend:

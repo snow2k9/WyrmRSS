@@ -10,18 +10,18 @@ FROM chef AS builder
 COPY --from=planner /app/recipe.json recipe.json
 RUN cargo chef cook --release --recipe-path recipe.json
 COPY . .
-RUN cargo build --release -p server
+RUN cargo build --release -p wyrm_server
 
 FROM debian:bookworm-slim AS runtime
 RUN apt-get update \
   && apt-get install -y --no-install-recommends libpq5 ca-certificates \
   && rm -rf /var/lib/apt/lists/* \
   && groupadd -r wyrm && useradd -r -g wyrm wyrm
-COPY --from=builder /app/target/release/server /usr/local/bin/server
+COPY --from=builder /app/target/release/wyrm-server /usr/local/bin/wyrm-server
 WORKDIR /app
 
 USER wyrm
 
 EXPOSE 3001
 
-ENTRYPOINT ["server"]
+ENTRYPOINT ["wyrm-server"]
