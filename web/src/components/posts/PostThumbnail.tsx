@@ -4,12 +4,10 @@ interface Props {
   url?: string;
   /** Shown while the image loads, and instead of it when missing or broken. */
   fallback: ReactNode;
-  /** Small corner badge over a loaded image, e.g. the feed icon. */
-  badge?: ReactNode;
 }
 
 /** Card-mode thumbnail tile. Key it by `url` so a new image resets its state. */
-export function PostThumbnail({ url, fallback, badge }: Props) {
+export function PostThumbnail({ url, fallback }: Props) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -27,7 +25,6 @@ export function PostThumbnail({ url, fallback, badge }: Props) {
           onError={() => setFailed(true)}
         />
       )}
-      {loaded && !failed && badge && <span className="post-item-thumb-badge">{badge}</span>}
     </span>
   );
 }

@@ -1630,11 +1630,14 @@ body.reader-resizing {
 
   &.read {
     color: var(--text);
+
+    .post-item-thumb {
+      opacity: 0.5;
+    }
   }
 
   &.active {
     background: var(--accent-bg);
-    color: var(--accent);
     border-left: 2px solid var(--accent);
     padding-left: 12px;
   }
@@ -1678,29 +1681,7 @@ body.reader-resizing {
   white-space: nowrap;
 }
 
-.post-item-read {
-  opacity: 0;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--text);
-  font-size: 0.67rem;
-  line-height: 1;
-  padding: 0 2px;
-  flex-shrink: 0;
-  transition: color 0.15s, opacity 0.15s;
-
-  &.unread {
-    opacity: 1;
-    color: var(--accent);
-  }
-
-  &:hover {
-    color: var(--accent);
-    opacity: 1;
-  }
-}
-
+.post-item-read,
 .post-item-original,
 .post-item-bookmark,
 .post-item-archive {
@@ -1776,6 +1757,7 @@ body.reader-resizing {
 }
 
 .pane-reader-close {
+  margin-left: auto;
   background: none;
   border: none;
   cursor: pointer;
@@ -1792,6 +1774,7 @@ body.reader-resizing {
   }
 }
 
+.pane-reader-read,
 .pane-reader-bookmark,
 .pane-reader-source,
 .pane-reader-archive {
@@ -1811,6 +1794,12 @@ body.reader-resizing {
   }
 }
 
+.pane-reader-read {
+  &.unread {
+    color: var(--accent);
+  }
+}
+
 .pane-reader-bookmark {
   &.bookmarked {
     color: var(--accent);
@@ -1818,8 +1807,6 @@ body.reader-resizing {
 }
 
 .pane-reader-archive {
-  margin-right: auto;
-
   &.archived {
     color: var(--accent);
   }
@@ -2703,6 +2690,15 @@ body.reader-resizing {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+
+  .post-item-feed-name {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  &:not(.read) .post-item-feed-name {
+    color: var(--accent);
+  }
 }
 
 /* No thumbnail: size the card to its text, as before thumbnails. */
@@ -2759,39 +2755,8 @@ body.reader-resizing {
   }
 }
 
-/* Feed icon in the corner of a loaded image. */
-.post-item-thumb-badge {
-  position: absolute;
-  right: 3px;
-  bottom: 3px;
-  z-index: 1;
-  display: flex;
-  padding: 1px;
-  border-radius: 4px;
-  /* Fixed light backing in both themes */
-  background: rgba(255, 255, 255, 0.5);
-  backdrop-filter: blur(6px);
-
-  .post-item-icon {
-    width: 15px;
-    height: 15px;
-    opacity: 1;
-    filter: none;
-  }
-
-  .post-item-feed {
-    background: var(--accent-bg);
-  }
-}
-
 .layout--mobile .post-item-thumb {
   margin-right: 3px;
-
-  /* Keeps the badge in proportion to the smaller tile. */
-  .post-item-thumb-badge .post-item-icon {
-    width: 14px;
-    height: 14px;
-  }
 }
 
 /* Tighter card spacing on phones, where width is scarce. */
@@ -2800,33 +2765,9 @@ body.reader-resizing {
   padding: 10px;
   gap: 6px;
 
-  /* The unread envelope in the top-right replaces the read-toggle column. */
   .post-item-read {
     display: none;
   }
-
-  .post-item-main {
-    position: relative;
-  }
-
-  .post-item-title {
-    padding-right: 16px;
-  }
-}
-
-/* Same envelope as the read toggle, aligned with the title's first line. */
-.post-item-unread-mark {
-  display: none;
-  position: absolute;
-  top: 5px;
-  right: 0;
-  font-size: 12px;
-  line-height: 1;
-  color: var(--accent);
-}
-
-.layout--mobile .post-item-unread-mark {
-  display: flex;
 }
 
 /* Pull-to-refresh indicator: pinned at the top of the list, revealed as
@@ -2879,6 +2820,7 @@ body.reader-resizing {
   border-top: 1px solid var(--border);
   flex-shrink: 0;
 
+  .pane-reader-read,
   .pane-reader-bookmark,
   .pane-reader-source,
   .pane-reader-archive {
@@ -3056,11 +2998,7 @@ body.reader-resizing {
 /* ── Touch input ─────────────────────────────────────────────── */
 /* Hover-only controls would be invisible but still tappable on touch screens. */
 @media (hover: none) {
-  /* Read toggle keeps its slot so titles stay aligned. */
-  .post-item-read:not(.unread) {
-    visibility: hidden;
-  }
-
+  .post-item-read,
   .post-item-original,
   .post-item-bookmark:not(.bookmarked),
   .post-item-archive:not(.archived) {

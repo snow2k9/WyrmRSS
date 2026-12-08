@@ -44,7 +44,6 @@ export function ArchiveReader({ postId, onClose, width }: Props) {
 
   const actions = archive && (
     <>
-      {rawBody && <PostSource html={rawBody} />}
       <button
         className="pane-reader-archive archived"
         onClick={unarchiveAndClose}
@@ -53,6 +52,7 @@ export function ArchiveReader({ postId, onClose, width }: Props) {
       >
         <TbArchiveOff />
       </button>
+      {rawBody && <PostSource html={rawBody} />}
     </>
   );
 

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import YouTube from "react-youtube";
 import { TbArchive, TbArchiveOff, TbArrowUpRight, TbBookmark, TbBookmarkFilled } from "react-icons/tb";
+import { HiMail, HiMailOpen } from "react-icons/hi";
 import { usePost } from "../../hooks/usePosts";
 import { useArchivePost, useUnarchivePost, useSetPostRead, useSetPostBookmarked } from "../../hooks/usePostMutations";
 import { useSettings } from "../../hooks/useSettings";
@@ -99,6 +100,24 @@ export function PostReader({ postId, onClose, width }: Props) {
 
   const actions = post && (
     <>
+      {readMode !== "disabled" && (
+        <button
+          className={`pane-reader-read${post.is_read ? "" : " unread"}`}
+          onClick={toggleRead}
+          aria-label={post.is_read ? "Mark as unread" : "Mark as read"}
+          title={post.is_read ? "Mark as unread" : "Mark as read"}
+        >
+          {post.is_read ? <HiMailOpen /> : <HiMail />}
+        </button>
+      )}
+      <button
+        className={`pane-reader-archive${post.is_archived ? " archived" : ""}`}
+        onClick={toggleArchived}
+        aria-label={post.is_archived ? "Unarchive" : "Archive"}
+        title={post.is_archived ? "Unarchive" : "Archive"}
+      >
+        {post.is_archived ? <TbArchiveOff /> : <TbArchive />}
+      </button>
       <button
         className={`pane-reader-bookmark${post.bookmarked ? " bookmarked" : ""}`}
         onClick={toggleBookmarked}
@@ -108,14 +127,6 @@ export function PostReader({ postId, onClose, width }: Props) {
         {post.bookmarked ? <TbBookmarkFilled /> : <TbBookmark />}
       </button>
       {rawBody && <PostSource html={rawBody} />}
-      <button
-        className={`pane-reader-archive${post.is_archived ? " archived" : ""}`}
-        onClick={toggleArchived}
-        aria-label={post.is_archived ? "Unarchive" : "Archive"}
-        title={post.is_archived ? "Unarchive" : "Archive"}
-      >
-        {post.is_archived ? <TbArchiveOff /> : <TbArchive />}
-      </button>
     </>
   );
 

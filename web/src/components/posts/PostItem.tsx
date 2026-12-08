@@ -47,7 +47,8 @@ export const PostItem = memo(function PostItem({ post, to, active, feed, showFee
     return showSnippet && html ? plainTextSnippet(html, CONTENT.cardSnippetLength) : "";
   }, [showSnippet, post.description, post.content]);
   const readMode = settings?.read_mode;
-  const isRead = readMode === "disabled" ? true : post.is_read;
+  // No read state styling when read tracking is off.
+  const isRead = readMode !== "disabled" && post.is_read;
 
   function handleReadToggle(e: React.MouseEvent) {
     e.preventDefault();
@@ -113,42 +114,41 @@ export const PostItem = memo(function PostItem({ post, to, active, feed, showFee
       to={to}
       className={`post-item${card ? " post-item--card" : ""}${card && hideThumbnails ? " post-item--no-thumb" : ""}${active ? " active" : ""}${isRead ? " read" : ""}`}
     >
-      {readMode !== "disabled" && (
-        <button
-          className={`post-item-read${!post.is_read ? " unread" : ""}`}
-          onClick={handleReadToggle}
-          aria-label={readLabel}
-          title={readLabel}
-        >
-          {mailIcon}
-        </button>
-      )}
       {showThumbnail ? (
         <PostThumbnail
           key={post.thumbnail_url}
           url={post.thumbnail_url}
           fallback={feedBadge}
-          badge={showFeed ? feedBadge : undefined}
         />
       ) : (
         showFeed && feedBadge
       )}
       {card ? (
         <span className="post-item-main">
-          {!isRead && (
-            <span className="post-item-unread-mark" aria-label="Unread">
-              <HiMail />
-            </span>
-          )}
           {title}
           {snippet && <span className="post-item-snippet">{snippet}</span>}
           <span className="post-item-meta">
-            {feed && showFeed && `${feed.name} · `}
+            {feed && showFeed && (
+              <>
+                <span className="post-item-feed-name">{feed.name}</span>
+                {" · "}
+              </>
+            )}
             {formatLastFetched(post.published_at)}
           </span>
         </span>
       ) : (
         title
+      )}
+      {readMode !== "disabled" && (
+        <button
+          className="post-item-read"
+          onClick={handleReadToggle}
+          aria-label={readLabel}
+          title={readLabel}
+        >
+          {mailIcon}
+        </button>
       )}
       {post.url && (
         <button
