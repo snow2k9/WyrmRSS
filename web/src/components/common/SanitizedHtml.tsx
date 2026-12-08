@@ -11,6 +11,17 @@ interface Props {
 // icon SVGs, breadcrumbs, menu buttons. Drop those along with their contents.
 const PAGE_CHROME = ["svg", "nav", "button", "form", "input"];
 
+// Open links in a new tab like "Open original", so Wyrm stays open underneath.
+// The desktop app has its own handler.
+if (!isTauri()) {
+  DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+    if (node.tagName === "A" && node.hasAttribute("href")) {
+      node.setAttribute("target", "_blank");
+      node.setAttribute("rel", "noopener noreferrer");
+    }
+  });
+}
+
 // Feed content is untrusted, so sanitize it before injecting. This is the only
 // place in the app allowed to use dangerouslySetInnerHTML.
 export function SanitizedHtml({ html, className }: Props) {
