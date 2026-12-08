@@ -1,32 +1,28 @@
-# WyrmRSS configuration
-# Save as config/wyrm.toml relative to the backend working directory.
-# WYRM-prefixed environment variables can override settings in this file.
+## Wyrm server configuration
+## Save as config/wyrm.toml relative to the server's working directory.
+## Every setting can also be set with a WYRM_ environment variable, e.g. WYRM_PORT.
+## For all settings and their defaults, see https://wyrmrss.com/configuration/server/
 
-# PostgreSQL
-# Replace PASSWORD_CHANGE_ME with your database password.
-# Percent-encode any characters in the password that are reserved in URLs.
-database_connection = "postgres://wyrm:PASSWORD_CHANGE_ME@localhost/wyrm"
-database_pool_size = 30
+## Required: the URL you open Wyrm on. http or https with an optional port,
+## no path, query or credentials.
+public_url = "http://localhost:5173"
 
-# Backend listener
-bind = "0.0.0.0"
-port = 3001
+## Optional: PostgreSQL connection
+database_connection = "postgres://wyrm:wyrm@localhost/wyrm"
+# database_pool_size = 30
 
-# Required: the URL users open in their browser.
-# Use http or https, with an optional port. Do not include a path,
-# query string, fragment, or credentials.
-public_url = "http://wyrmrss.local:8080"
+## Optional: listener
+# bind = "0.0.0.0"
+# port = 3001
 
-# Demo mode restricts certain API endpoints. Leave off for normal use.
-# run_as_demo = false
-
-## Optional: OpenID Connect (OIDC). Leave commented out to disable it.
-## Register this callback with your provider:
-## {public_url}/api/v1/auth/oidc/callback
+## Optional: OpenID Connect sign-in, alongside password sign-in.
+## Register {public_url}/api/v1/auth/oidc/callback as the callback URL at the provider.
+## OIDC needs an https public_url and issuer, plain http only works on localhost.
 # oidc_issuer_url = "https://sso.example.com/realms/wyrm"
 # oidc_client_id = "wyrm"
 ## Omit the client secret for a public client.
-# oidc_client_secret = "REPLACE_ME"
-## Optional: comma-separated provider subject IDs. If omitted, any user
-## authenticated by the configured provider can sign in.
+# oidc_client_secret = "replace-me"
+## Comma-separated provider subject IDs. If omitted, anyone the provider
+## authenticates can sign in.
 # oidc_allowed_subjects = "provider-subject-id-1,provider-subject-id-2"
+
