@@ -2647,6 +2647,22 @@ body.reader-resizing {
   font-size: 0.86rem;
 }
 
+/* Full-width rows with dividers, no card around each date group. */
+.layout--mobile {
+  .posts-group {
+    padding: 16px 14px 0;
+  }
+
+  .post-card-item,
+  .post-card-item--first,
+  .post-card-item--last {
+    margin: 0;
+    border-left: none;
+    border-right: none;
+    border-radius: 0;
+  }
+}
+
 /* Card density: two-line titles, a snippet, and a feed · time line. */
 .post-item--card {
   --card-thumb-size: 64px;
