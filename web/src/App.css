@@ -1832,7 +1832,8 @@ body.reader-resizing {
   font-weight: 600;
   color: var(--text-h);
   line-height: 1.3;
-  margin: 0 0 12px;
+  /* Same as the meta's bottom margin, so the meta sits evenly between. */
+  margin: 0 0 24px;
 }
 
 /* nowrap keeps the arrow from wrapping onto a line of its own. Padding
@@ -1856,28 +1857,31 @@ body.reader-resizing {
   color: var(--text);
   margin-bottom: 24px;
   display: flex;
+  flex-direction: column;
+  line-height: 1.6;
+}
+
+/* FEED · Folder on the first line. */
+.post-reader-source {
+  display: flex;
   gap: 5px;
   flex-wrap: wrap;
+
+  a {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
 }
 
-/* Dot between items that rendered; none leading or doubled. */
-.post-reader-meta > * + *::before {
+/* Dot between feed and folder; none when there's no folder. */
+.post-reader-source > * + *::before {
   content: "·";
   margin-right: 5px;
-  /* Keeps the link's dot from taking its accent color and hover underline. */
-  display: inline-block;
-  color: var(--text);
 }
 
-/* Authors get their own top line so wrapping never starts a row with a dot. */
-.post-reader-authors {
-  flex-basis: 100%;
-  color: var(--text-h);
-  font-weight: 500;
-}
-
-.post-reader-authors + *::before {
-  content: none;
+/* Author and date lines. */
+.post-reader-detail {
+  font-style: italic;
 }
 
 .post-reader-meta a {
@@ -1885,9 +1889,7 @@ body.reader-resizing {
   text-decoration: none;
 }
 
-/* Faint resting underline; a solid one grows over it from the left on hover.
-   The feed link underlines its inner span so the "·" separator stays out. */
-.post-reader-meta a > span,
+/* Faint resting underline; a solid one grows over it from the left on hover. */
 .post-reader-body a {
   --link-line-faint: color-mix(in srgb, currentColor 25%, transparent);
   color: var(--accent);
@@ -1902,7 +1904,6 @@ body.reader-resizing {
   }
 }
 
-.post-reader-meta a:is(:hover, :focus-visible) > span,
 .post-reader-body a:is(:hover, :focus-visible) {
   background-size: 100% 1px, 100% 1px;
 }

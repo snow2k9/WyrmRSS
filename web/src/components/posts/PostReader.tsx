@@ -9,7 +9,7 @@ import { useSettings } from "../../hooks/useSettings";
 import { useShortcutHandler } from "../../hooks/useShortcuts";
 import { useWideImages } from "../../hooks/useWideImages";
 import { ENDPOINTS } from "../../utils/api";
-import { extractYouTubeId, formatDate } from "../../utils/utils";
+import { extractYouTubeId, formatDateTime } from "../../utils/utils";
 import { extractHlsVideo } from "../../utils/hls";
 import { marksReadOnOpen } from "../../utils/readMode";
 import { ReaderPane } from "../layout/ReaderPane";
@@ -93,7 +93,7 @@ export function PostReader({ postId, onClose, width }: Props) {
   if (!postId) return null;
 
   const rawBody = post?.content ?? post?.description;
-  const date = formatDate(post?.published_at ?? null);
+  const date = formatDateTime(post?.published_at ?? null);
   const youtubeId = extractYouTubeId(post?.url ?? null);
   const video = youtubeId || !rawBody ? null : extractHlsVideo(rawBody);
   const body = video?.html ?? rawBody;
@@ -155,14 +155,14 @@ export function PostReader({ postId, onClose, width }: Props) {
             )}
           </h1>
           <div className="post-reader-meta">
-            {post.authors && <span className="post-reader-authors">{post.authors}</span>}
-            {folder && <span>{folder.name}</span>}
             {feed && (
-              <Link to={`/feeds/${feed.id}`}>
-                <span>{feed.title}</span>
-              </Link>
+              <div className="post-reader-source">
+                <Link to={`/feeds/${feed.id}`}>{feed.title}</Link>
+                {folder && <span>{folder.name}</span>}
+              </div>
             )}
-            {date && <span>{date}</span>}
+            {post.authors && <div className="post-reader-detail">{post.authors}</div>}
+            {date && <div className="post-reader-detail">{date}</div>}
           </div>
           {youtubeId && (
             <div className="post-reader-youtube">

@@ -4,7 +4,7 @@ import { useArchivedPost } from "../../hooks/usePosts";
 import { useUnarchivePost } from "../../hooks/usePostMutations";
 import { useShortcutHandler } from "../../hooks/useShortcuts";
 import { useWideImages } from "../../hooks/useWideImages";
-import { formatDate } from "../../utils/utils";
+import { formatDateTime } from "../../utils/utils";
 import { extractHlsVideo } from "../../utils/hls";
 import { ReaderPane } from "../layout/ReaderPane";
 import { SanitizedHtml } from "../common/SanitizedHtml";
@@ -40,7 +40,7 @@ export function ArchiveReader({ postId, onClose, width }: Props) {
   const rawBody = archive?.content ?? archive?.description;
   const video = rawBody ? extractHlsVideo(rawBody) : null;
   const body = video?.html ?? rawBody;
-  const date = formatDate(archive?.published_at ?? null);
+  const date = formatDateTime(archive?.published_at ?? null);
 
   const actions = archive && (
     <>
@@ -77,8 +77,8 @@ export function ArchiveReader({ postId, onClose, width }: Props) {
             )}
           </h1>
           <div className="post-reader-meta">
-            {date && <span>{date}</span>}
-            {archive.authors && <span>{archive.authors}</span>}
+            {archive.authors && <div className="post-reader-detail">{archive.authors}</div>}
+            {date && <div className="post-reader-detail">{date}</div>}
           </div>
           {video && <HlsVideo src={video.src} poster={video.poster} />}
           {body && (
