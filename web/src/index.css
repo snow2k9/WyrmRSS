@@ -1,5 +1,5 @@
 :root {
-  --text: #6b6375;
+  --text: #4a4454;
   --text-h: #08060d;
   --bg: #fff;
   --border: #e5e4e7;
@@ -56,7 +56,12 @@
   }
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --text: #9ca3af;
   --text-h: #f3f4f6;
   --bg: #16171d;

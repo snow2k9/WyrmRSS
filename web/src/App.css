@@ -1931,7 +1931,7 @@ body.reader-resizing {
   font-size: 0.83rem;
   line-height: 1.7;
   /* Brighter than --text for readability, still softer than headings. */
-  color: color-mix(in srgb, var(--text) 60%, var(--text-h));
+  color: color-mix(in srgb, var(--text) 35%, var(--text-h));
 
   /* Kept below .post-reader-title, since content often repeats it as an h1. */
   h1, h2, h3, h4 {
@@ -2699,8 +2699,10 @@ body.reader-resizing {
 
   .post-item-snippet {
     font-size: 0.72rem;
-    color: var(--text);
-    opacity: 0.7;
+    color: light-dark(
+      color-mix(in srgb, var(--text) 85%, transparent),
+      color-mix(in srgb, var(--text) 70%, transparent)
+    );
     overflow: hidden;
     display: -webkit-box;
     -webkit-line-clamp: var(--snippet-lines, 1);

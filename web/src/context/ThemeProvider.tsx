@@ -75,6 +75,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     applyAccent(PALETTES[accent][theme], theme === "dark");
   }, [theme, accent]);
 
+  // The browser and status bar follow the theme's background.
+  useEffect(() => {
+    const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg);
+  }, [theme]);
+
   useEffect(() => {
     document.documentElement.style.setProperty("--font-base", LAYOUT.fontSizes[fontSize]);
     localStorage.setItem(STORAGE_KEYS.fontSize, fontSize);
