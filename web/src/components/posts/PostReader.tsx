@@ -6,6 +6,7 @@ import { usePost } from "../../hooks/usePosts";
 import { useArchivePost, useUnarchivePost, useSetPostRead, useSetPostBookmarked } from "../../hooks/usePostMutations";
 import { useSettings } from "../../hooks/useSettings";
 import { useShortcutHandler } from "../../hooks/useShortcuts";
+import { useWideImages } from "../../hooks/useWideImages";
 import { ENDPOINTS } from "../../utils/api";
 import { extractYouTubeId, formatDate } from "../../utils/utils";
 import { extractHlsVideo } from "../../utils/hls";
@@ -84,6 +85,9 @@ export function PostReader({ postId, onClose, width }: Props) {
   useShortcutHandler("toggle_read_later", toggleBookmarked);
   useShortcutHandler("toggle_archive", toggleArchived);
   useShortcutHandler("open_original", () => originalLinkRef.current?.click());
+
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useWideImages(bodyRef, post?.id);
 
   if (!postId) return null;
 
@@ -174,7 +178,7 @@ export function PostReader({ postId, onClose, width }: Props) {
           )}
           {video && <HlsVideo src={video.src} poster={video.poster} />}
           {body && !youtubeId && (
-            <SanitizedHtml className="post-reader-body" html={body} />
+            <SanitizedHtml ref={bodyRef} className="post-reader-body" html={body} />
           )}
           {body && youtubeId && (
             <p className="post-reader-body" style={{ whiteSpace: "pre-wrap" }}>{body}</p>

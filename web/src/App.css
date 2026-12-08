@@ -2894,6 +2894,15 @@ body.reader-resizing {
   max-width: none;
 }
 
+/* Images wider than the text reach the screen edges, past the 18px padding. */
+.layout--mobile .post-reader-body img.post-reader-image--wide {
+  display: block;
+  width: calc(100% + 36px);
+  max-width: none;
+  margin-inline: -18px;
+  border-radius: 0;
+}
+
 .layout--mobile {
   .post-reader-meta {
     font-size: 0.8rem;

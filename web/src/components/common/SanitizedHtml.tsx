@@ -1,10 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, type Ref } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import DOMPurify from "dompurify";
 
 interface Props {
   html: string;
   className?: string;
+  ref?: Ref<HTMLDivElement>;
 }
 
 // Some feeds (e.g. WordPress sites like nasa.gov) ship their page chrome:
@@ -24,7 +25,7 @@ if (!isTauri()) {
 
 // Feed content is untrusted, so sanitize it before injecting. This is the only
 // place in the app allowed to use dangerouslySetInnerHTML.
-export function SanitizedHtml({ html, className }: Props) {
+export function SanitizedHtml({ html, className, ref }: Props) {
   const clean = useMemo(
     () =>
       DOMPurify.sanitize(html, {
@@ -36,5 +37,5 @@ export function SanitizedHtml({ html, className }: Props) {
       }),
     [html],
   );
-  return <div className={className} dangerouslySetInnerHTML={{ __html: clean }} />;
+  return <div ref={ref} className={className} dangerouslySetInnerHTML={{ __html: clean }} />;
 }

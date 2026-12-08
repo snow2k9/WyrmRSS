@@ -3,6 +3,7 @@ import { TbArchiveOff } from "react-icons/tb";
 import { useArchivedPost } from "../../hooks/usePosts";
 import { useUnarchivePost } from "../../hooks/usePostMutations";
 import { useShortcutHandler } from "../../hooks/useShortcuts";
+import { useWideImages } from "../../hooks/useWideImages";
 import { formatDate } from "../../utils/utils";
 import { extractHlsVideo } from "../../utils/hls";
 import { ReaderPane } from "../layout/ReaderPane";
@@ -30,6 +31,9 @@ export function ArchiveReader({ postId, onClose, width }: Props) {
 
   useShortcutHandler("toggle_archive", unarchiveAndClose);
   useShortcutHandler("open_original", () => originalLinkRef.current?.click());
+
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useWideImages(bodyRef, archive?.id);
 
   if (!postId) return null;
 
@@ -78,7 +82,7 @@ export function ArchiveReader({ postId, onClose, width }: Props) {
           </div>
           {video && <HlsVideo src={video.src} poster={video.poster} />}
           {body && (
-            <SanitizedHtml className="post-reader-body" html={body} />
+            <SanitizedHtml ref={bodyRef} className="post-reader-body" html={body} />
           )}
         </div>
       )}
