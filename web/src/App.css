@@ -2872,32 +2872,6 @@ body.reader-resizing {
   }
 }
 
-.pane-reader-topbar {
-  display: flex;
-  align-items: center;
-  padding: 4px 8px 4px 4px;
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-}
-
-.pane-reader-back {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 44px;
-  padding: 0 12px 0 4px;
-  background: none;
-  border: none;
-  color: var(--accent);
-  font-family: var(--sans);
-  font-size: 0.83rem;
-  cursor: pointer;
-
-  svg {
-    font-size: 1.22rem;
-  }
-}
-
 .pane-reader-actions {
   display: flex;
   justify-content: space-around;
@@ -2916,7 +2890,7 @@ body.reader-resizing {
 }
 
 .layout--mobile .post-reader {
-  padding: 20px 18px 32px;
+  padding: 60px 18px 32px;
   max-width: none;
 }
 

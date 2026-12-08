@@ -1,4 +1,4 @@
-import { TbChevronLeft, TbX } from "react-icons/tb";
+import { TbX } from "react-icons/tb";
 import { useIsMobile } from "../../hooks/useIsMobile";
 
 interface Props {
@@ -23,17 +23,9 @@ export function ReaderPane({ width, onClose, actions, isLoading, notFound, notFo
     </div>
   );
 
-  // Phones get a back button on top and the actions in a bottom bar, within
-  // thumb reach.
   if (isMobile) {
     return (
       <div className="pane pane-reader">
-        <div className="pane-reader-topbar">
-          <button className="pane-reader-back" onClick={onClose}>
-            <TbChevronLeft />
-            <span>Back</span>
-          </button>
-        </div>
         {content}
         {actions && <div className="pane-reader-actions">{actions}</div>}
       </div>
