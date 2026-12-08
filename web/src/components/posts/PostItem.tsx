@@ -101,45 +101,8 @@ export const PostItem = memo(function PostItem({ post, to, active, feed, showFee
 
   const title = <span className="post-item-title">{post.title ?? "Untitled"}</span>;
 
-  const feedBadge =
-    feed &&
-    (iconUrl ? (
-      <img className="post-item-icon" src={iconUrl} alt="" loading="lazy" />
-    ) : (
-      <span className="post-item-feed">{initials(feed.name)}</span>
-    ));
-
-  return (
-    <Link
-      to={to}
-      className={`post-item${card ? " post-item--card" : ""}${card && hideThumbnails ? " post-item--no-thumb" : ""}${active ? " active" : ""}${isRead ? " read" : ""}`}
-    >
-      {showThumbnail ? (
-        <PostThumbnail
-          key={post.thumbnail_url}
-          url={post.thumbnail_url}
-          fallback={feedBadge}
-        />
-      ) : (
-        showFeed && feedBadge
-      )}
-      {card ? (
-        <span className="post-item-main">
-          {title}
-          {snippet && <span className="post-item-snippet">{snippet}</span>}
-          <span className="post-item-meta">
-            {feed && showFeed && (
-              <>
-                <span className="post-item-feed-name">{feed.name}</span>
-                {" · "}
-              </>
-            )}
-            {formatLastFetched(post.published_at)}
-          </span>
-        </span>
-      ) : (
-        title
-      )}
+  const actions = (
+    <span className="post-item-actions">
       {readMode !== "disabled" && (
         <button
           className="post-item-read"
@@ -176,6 +139,49 @@ export const PostItem = memo(function PostItem({ post, to, active, feed, showFee
       >
         {bookmarkIcon}
       </button>
+    </span>
+  );
+
+  const feedBadge =
+    feed &&
+    (iconUrl ? (
+      <img className="post-item-icon" src={iconUrl} alt="" loading="lazy" />
+    ) : (
+      <span className="post-item-feed">{initials(feed.name)}</span>
+    ));
+
+  return (
+    <Link
+      to={to}
+      className={`post-item${card ? " post-item--card" : ""}${card && hideThumbnails ? " post-item--no-thumb" : ""}${active ? " active" : ""}${isRead ? " read" : ""}`}
+    >
+      {showThumbnail ? (
+        <PostThumbnail
+          key={post.thumbnail_url}
+          url={post.thumbnail_url}
+          fallback={feedBadge}
+        />
+      ) : (
+        showFeed && feedBadge
+      )}
+      {card ? (
+        <span className="post-item-main">
+          {title}
+          <span className="post-item-meta">
+            {feed && showFeed && (
+              <>
+                <span className="post-item-feed-name">{feed.name}</span>
+                {" · "}
+              </>
+            )}
+            {formatLastFetched(post.published_at)}
+          </span>
+          {snippet && <span className="post-item-snippet">{snippet}</span>}
+        </span>
+      ) : (
+        title
+      )}
+      {actions}
     </Link>
   );
 });

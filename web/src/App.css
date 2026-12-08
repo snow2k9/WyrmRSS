@@ -1628,6 +1628,10 @@ body.reader-resizing {
     }
   }
 
+  &:not(.read) .post-item-title {
+    font-weight: 500;
+  }
+
   &.read {
     color: var(--text);
 
@@ -1679,6 +1683,11 @@ body.reader-resizing {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Title rows keep the buttons as direct items of the row. */
+.post-item-actions {
+  display: contents;
 }
 
 .post-item-read,
@@ -2649,28 +2658,27 @@ body.reader-resizing {
 }
 
 /* Full-width rows with dividers, no card around each date group. */
-.layout--mobile {
-  .posts-group {
-    padding: 16px 14px 0;
-  }
-
-  .post-card-item,
-  .post-card-item--first,
-  .post-card-item--last {
-    margin: 0;
-    border-left: none;
-    border-right: none;
-    border-radius: 0;
-  }
+.posts-group {
+  padding: 16px 14px 0;
 }
 
-/* Card density: two-line titles, a snippet, and a feed · time line. */
+.post-card-item,
+.post-card-item--first,
+.post-card-item--last,
+.post-card-item--first.post-card-item--last {
+  margin: 0;
+  border-left: none;
+  border-right: none;
+  border-radius: 0;
+}
+
+/* Card density: two-line titles, a feed · time line, and a snippet. */
 .post-item--card {
-  --card-thumb-size: 64px;
-  padding: 12px;
+  --card-thumb-size: 72px;
+  padding: 12px 18px;
   gap: 9px;
 
-  /* At least as tall as the thumbnail: title aligns with its top, meta with its bottom. */
+  /* At least as tall as the thumbnail, with the title aligned to its top. */
   .post-item-main {
     flex: 1;
     min-width: 0;
@@ -2700,12 +2708,29 @@ body.reader-resizing {
   }
 
   .post-item-meta {
-    margin-top: auto;
     font-size: 0.67rem;
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* Actions stack in a column along the right edge, centered on the card. */
+  .post-item-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-self: center;
+    width: 28px;
+    margin: -12px -6px -12px 0;
+  }
+
+  .post-item-actions button {
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
   }
 
   .post-item-feed-name {
@@ -2781,10 +2806,10 @@ body.reader-resizing {
   --card-thumb-size: 56px;
   padding: 10px;
   gap: 6px;
+}
 
-  .post-item-read {
-    display: none;
-  }
+.layout--mobile .post-item-actions {
+  display: none;
 }
 
 /* Pull-to-refresh indicator: pinned at the top of the list, revealed as
