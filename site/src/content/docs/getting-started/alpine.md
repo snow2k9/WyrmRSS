@@ -10,8 +10,8 @@ sidebar:
 Run these commands as `root`:
 
 ```sh
-apk add --no-cache rust cargo postgresql19 postgresql19-contrib \
-  postgresql19-dev pnpm nginx git nodejs-current
+apk add --no-cache rust cargo postgresql postgresql-contrib \
+  postgresql-dev pnpm nginx git nodejs-current
 
 adduser wyrm
 mkdir -p /opt/wyrm/config
