@@ -157,3 +157,4 @@ nginx -t && service nginx start
 
 Replace `rss.example.com` with your own domain or IP and open http://rss.example.com in your browser.  
 Please be aware that this is provided as an example only. You should also ensure that HTTPS is properly configured.  
+The first time you open Wyrm, it asks for a setup token, which you can find in `/var/log/wyrmrss.log`. See [First-run setup](/getting-started/setup/).
