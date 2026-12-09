@@ -5,7 +5,8 @@ sidebar:
   order: 4
 ---
 
-Steps on how to build Wyrm from source.
+Steps on how to build Wyrm from source. For a full example deployment with
+nginx and OpenRC, see [Alpine Linux](/getting-started/alpine/).
 
 ## Prerequisites
 
