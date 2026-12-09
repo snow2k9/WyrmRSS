@@ -65,7 +65,8 @@ bind = "127.0.0.1"
 port = 3001
 database_connection = "postgres://wyrm:PASSWORD_CHANGE_ME@localhost/wyrm"
 database_pool_size = 30
-public_url = "http://wyrmrss.local"
+# Replace rss.example.com with your own ip or domain
+public_url = "http://rss.example.com"
 
 ## Optional OpenID Connect sign-in, alongside password sign-in. Register
 ## {public_url}/api/v1/auth/oidc/callback as the callback URL at the provider.
@@ -98,7 +99,9 @@ As `root`, replace the contents of `/etc/nginx/http.d/default.conf` with:
 server {
     listen 80 default_server;
     listen [::]:80 default_server;
-    server_name wyrmrss.local;
+    
+    # Replace rss.example.com with your own ip or domain
+    server_name rss.example.com;
 
     root /opt/wyrm/web;
     index index.html;
@@ -144,4 +147,7 @@ service wyrmrss start
 nginx -t && service nginx start
 ```
 
-Open http://wyrmrss.local in your browser. If the hostname does not resolve, point `wyrmrss.local` to the server’s IP address in your local DNS or in the hosts file on the device running the browser.
+
+
+Replace `rss.example.com` with your own domain or IP and open http://rss.example.com in your browser.  
+Please be aware that this is provided as an example only. You should also ensure that HTTPS is properly configured.  
