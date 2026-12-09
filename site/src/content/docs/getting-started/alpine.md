@@ -1,8 +1,8 @@
 ---
-title: Example setup on Alpine Linux
-description: This guide installs WyrmRSS v0.43.0 with PostgreSQL, Nginx and OpenRC on Alpine Linux 2.35.0
+title: "Example: Alpine Linux with nginx and OpenRC"
+description: Build Wyrm from source and run it with PostgreSQL, nginx and OpenRC on Alpine Linux.
 sidebar:
-  order: 6
+  hidden: true
 ---
 
 ## 1. Install the required packages
