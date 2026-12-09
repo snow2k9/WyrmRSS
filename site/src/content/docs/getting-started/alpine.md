@@ -109,6 +109,12 @@ server {
     location /api/ {
         # wyrm-server backend
         proxy_pass http://127.0.0.1:3001;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
     }
 }
 ```
