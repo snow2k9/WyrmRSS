@@ -115,7 +115,7 @@ server {
 As `root`, create `/etc/init.d/wyrmrss`:
 
 ```sh
-##!/sbin/openrc-run
+#!/sbin/openrc-run
 
 name="wyrmrss"
 description="WyrmRSS backend service"
