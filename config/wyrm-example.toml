@@ -25,4 +25,3 @@ database_connection = "postgres://wyrm:wyrm@localhost/wyrm"
 ## Comma-separated provider subject IDs. If omitted, anyone the provider
 ## authenticates can sign in.
 # oidc_allowed_subjects = "provider-subject-id-1,provider-subject-id-2"
-
