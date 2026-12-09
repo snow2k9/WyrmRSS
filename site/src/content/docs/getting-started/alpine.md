@@ -52,7 +52,7 @@ cd ~/WyrmRSS
 git checkout tags/v0.43.0
 cargo build --release
 
-mv target/release/wyrmrss-server /opt/wyrm/wyrmrss-server
+mv target/release/wyrm-server /opt/wyrm/wyrm-server
 cp config/wyrm-example.toml /opt/wyrm/config/wyrm.toml
 chmod 600 /opt/wyrm/config/wyrm.toml
 vi /opt/wyrm/config/wyrm.toml
@@ -104,7 +104,7 @@ server {
     index index.html;
 
     location /api/ {
-        # wyrmrss-server backend
+        # wyrm-server backend
         proxy_pass http://127.0.0.1:3001;
     }
 }
@@ -120,7 +120,7 @@ As `root`, create `/etc/init.d/wyrmrss`:
 name="wyrmrss"
 description="WyrmRSS backend service"
 
-command="/opt/wyrm/wyrmrss-server"
+command="/opt/wyrm/wyrm-server"
 command_user="wyrm"
 directory="/opt/wyrm"
 command_background=true
