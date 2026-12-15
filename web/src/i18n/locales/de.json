@@ -1,0 +1,39 @@
+{
+	"settings":
+	{
+		"account":
+		{
+			"account": "Konto",
+			"change_password": "Passwort ändern",
+			"confirm_new_password": "Neues Passwort bestätigen",
+			"current_password": "Aktuelles Passwort",
+			"delete_account": "Konto löschen",
+			"delete_hint": "Löscht dein Konto und alle deine Feeds, Ordner, Webhooks und gespeicherten Beiträge. Dies kann nicht rückgängig gemacht werden.\nExportiere deine Feeds vorher als OPML, wenn du sie behalten möchtest.",
+			"delete_password": "Passwort",
+			"delete_username_confirm": "Gib {{username}} zur Bestätigung ein",
+			"deleting": "Wird gelöscht…",
+			"fallback_error": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+			"loading": "Wird geladen…",
+			"new_password": "Neues Passwort",
+			"new_password_placeholder": "Mindestens {{length}} Zeichen",
+			"oidc_link": "OpenID Connect verknüpfen",
+			"oidc_link_differnt": "Andere Identität verknüpfen",
+			"oidc_link_hint": "Verknüpfe dein Konto mit deinem Identitätsanbieter, um dich darüber anmelden zu können.",
+			"oidc_linked_hint": "Dein Konto ist mit deinem Identitätsanbieter verknüpft. Du kannst dich darüber anmelden.",
+			"oidc_title": "OpenID Connect",
+			"password_hint": "Mit einem Passwort kannst du dich anmelden, wenn dein Identitätsanbieter nicht verfügbar ist.",
+			"password_mismatch": "Die Passwörter stimmen nicht überein.",
+			"password_saved": "Passwort gespeichert.",
+			"saving": "Wird gespeichert…",
+			"set_password": "Passwort festlegen",
+			"sign_out": "Abmelden",
+			"sign_out_failed": "Abmeldung fehlgeschlagen. Bitte versuche es erneut.",
+			"signed_in": "Angemeldet als <strong>{{username}}</strong>",
+			"signing_out": "Wird abgemeldet…"
+		},
+		"language": 
+		{
+			"select": "Sprache auswählen"
+		}
+	}
+}

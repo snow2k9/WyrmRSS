@@ -1,4 +1,6 @@
 import { type SubmitEvent, useContext, useState } from "react";
+import i18n from "../../i18n";
+import { Trans } from "react-i18next";
 import { startOidcLink } from "../../api/auth";
 import { AuthContext } from "../../context/AuthContext";
 import { useAccount, useDeleteAccount, useUpdatePassword } from "../../hooks/useAccount";
@@ -8,8 +10,7 @@ import { AUTH } from "../../utils/constants";
 import { PasswordInput } from "../common/PasswordInput";
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "Something went wrong. Please try again.";
-}
+  return error instanceof Error ? error.message : i18n.t("settings.account.fallback_error")};
 
 function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
   const { mutate, isPending, error, isSuccess, reset } = useUpdatePassword();
@@ -34,13 +35,13 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
 
   return (
     <form className="settings-section account-form" onSubmit={handleSubmit} onChange={() => isSuccess && reset()}>
-      <h2 className="settings-section-title">{hasPassword ? "Change password" : "Set a password"}</h2>
+      <h2 className="settings-section-title">{hasPassword ? i18n.t("settings.account.change_password") : i18n.t("settings.account.set_password")}</h2>
       {!hasPassword && (
-        <p className="settings-hint">A password lets you sign in when your identity provider is unavailable.</p>
+        <p className="settings-hint">{i18n.t("settings.account.password_hint")}</p>
       )}
       {hasPassword && (
         <div className="settings-field">
-          <label>Current password</label>
+          <label>{i18n.t("settings.account.current_password")}</label>
           <PasswordInput
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
@@ -49,16 +50,16 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
         </div>
       )}
       <div className="settings-field">
-        <label>New password</label>
+        <label>{i18n.t("settings.account.new_password")}</label>
         <PasswordInput
           value={newPassword.password}
           onChange={(e) => newPassword.setPassword(e.target.value)}
           autoComplete="new-password"
-          placeholder={`At least ${AUTH.minPasswordLength} characters`}
+          placeholder={i18n.t("settings.account.new_password_placeholder",{ length: AUTH.minPasswordLength })}
         />
       </div>
       <div className="settings-field">
-        <label>Confirm new password</label>
+        <label>{i18n.t("settings.account.confirm_new_password")}</label>
         <PasswordInput
           value={newPassword.confirm}
           onChange={(e) => newPassword.setConfirm(e.target.value)}
@@ -68,13 +69,13 @@ function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
       </div>
       <div className="settings-form-actions">
         <button type="submit" className="btn btn-primary" disabled={!ready || isPending}>
-          {isPending ? "Saving…" : hasPassword ? "Change password" : "Set password"}
+          {isPending ? i18n.t("settings.account.saving") : hasPassword ? i18n.t("settings.account.change_password") : i18n.t("settings.account.set_password")}
         </button>
       </div>
       <div className="account-form-status">
-        {newPassword.showMismatch && <p className="settings-status settings-status-err">The passwords don't match.</p>}
+        {newPassword.showMismatch && <p className="settings-status settings-status-err">{i18n.t("settings.account.password_mismatch")}</p>}
         {error && <p className="settings-status settings-status-err" role="alert">{errorMessage(error)}</p>}
-        {isSuccess && <p className="settings-status settings-status-ok">Password saved.</p>}
+        {isSuccess && <p className="settings-status settings-status-ok">{i18n.t("settings.account.password_saved")}</p>}
       </div>
     </form>
   );
@@ -94,13 +95,12 @@ function DeleteAccountForm({ account }: { account: AccountResponse }) {
 
   return (
     <form className="settings-section account-form" onSubmit={handleSubmit}>
-      <h2 className="settings-section-title">Delete account</h2>
+      <h2 className="settings-section-title">{i18n.t("settings.account.delete_account")}</h2>
       <p className="settings-hint">
-        Deletes your account and all your feeds, folders, webhooks and saved posts. This can't be undone.
-        Export your feeds as OPML first if you want to keep them.
+        {i18n.t("settings.account.delete_hint")}
       </p>
       <div className="settings-field">
-        <label>{account.has_password ? "Password" : `Type "${account.username}" to confirm`}</label>
+        <label>{account.has_password ? i18n.t("settings.account.delete_password") : i18n.t("settings.account.delete_username_confirm",{ username: account.username }) }</label>
         <input
           type={account.has_password ? "password" : "text"}
           value={confirmation}
@@ -110,7 +110,7 @@ function DeleteAccountForm({ account }: { account: AccountResponse }) {
       </div>
       <div className="settings-form-actions">
         <button type="submit" className="btn" disabled={confirmation === "" || isPending}>
-          {isPending ? "Deleting…" : "Delete account"}
+          {isPending ? i18n.t("settings.account.deleting") : i18n.t("settings.account.delete_account")}
         </button>
       </div>
       <div className="account-form-status">
@@ -125,11 +125,11 @@ function OidcLink({ linked }: { linked: boolean }) {
 
   return (
     <div className="settings-section account-form">
-      <h2 className="settings-section-title">OpenID Connect</h2>
+      <h2 className="settings-section-title">{i18n.t("settings.account.oidc_title")}</h2>
       <p className="settings-hint">
         {linked
-          ? "Your account is linked to your identity provider, so you can sign in with it."
-          : "Link your account to your identity provider to sign in with it."}
+          ? i18n.t("settings.account.oidc_linked_hint")
+          : i18n.t("settings.account.oidc_link_hint")}
       </p>
       <div className="settings-form-actions">
         <button
@@ -137,7 +137,7 @@ function OidcLink({ linked }: { linked: boolean }) {
           className="btn"
           onClick={() => startOidcLink("/settings?tab=account")}
         >
-          {linked ? "Link a different identity" : "Link OpenID Connect"}
+          {linked ? i18n.t("settings.account.oidc_link_differnt") : i18n.t("settings.account.oidc_link")}
         </button>
       </div>
       <div className="account-form-status">
@@ -164,21 +164,21 @@ export function Account() {
     }
   }
 
-  if (isLoading) return <div className="pane-empty">Loading…</div>;
+  if (isLoading) return <div className="pane-empty">{i18n.t("settings.account.loading")}</div>;
 
   return (
     <section className="settings-section">
-      <h2 className="settings-section-title">Account</h2>
+      <h2 className="settings-section-title">{i18n.t("settings.account.account")}</h2>
       {account && (
         <p className="account-signed-in">
-          Signed in as <strong>{account.username}</strong>{account.is_admin && " (admin)"}
+          <Trans i18nKey="settings.account.signed_in" values={{ username: account.username }} components={{strong: <strong />}} />{account.is_admin && " (admin)"}
         </p>
       )}
       <div className="settings-form-actions">
         <button className="btn" disabled={signingOut} onClick={handleSignOut}>
-          {signingOut ? "Signing out…" : "Sign out"}
+          {signingOut ? i18n.t("settings.account.signing_out") : i18n.t("settings.account.sign_out")}
         </button>
-        {signOutError && <span className="settings-status settings-status-err" role="alert">Sign-out failed. Please try again.</span>}
+        {signOutError && <span className="settings-status settings-status-err" role="alert">{i18n.t("settings.account.sign_out_failed")}</span>}
       </div>
 
       {account && <PasswordForm hasPassword={account.has_password} />}

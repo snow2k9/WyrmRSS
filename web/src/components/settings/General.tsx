@@ -3,6 +3,7 @@ import { useSettings, useUpdateSettings } from "../../hooks/useSettings";
 import type { Settings } from "../../types/Settings";
 import type { ReadMode } from "../../types/ReadMode";
 import { marksReadOnOpen } from "../../utils/readMode";
+import i18n from "../../i18n";
 
 const READ_MODE_OPTIONS: { value: ReadMode; label: string }[] = [
   { value: "on_open", label: "On open" },
@@ -71,6 +72,20 @@ function GeneralForm({ initial }: { initial: Settings }) {
         <label>days</label>
       </div>
       <p className="settings-hint">Read Later and archived posts are never deleted.</p>
+      <div className="settings-field">
+        <label>Language</label>
+        <select
+          value={i18n.resolvedLanguage ?? "en"}
+          onChange={(e) => {
+            void i18n.changeLanguage(e.target.value);
+          }}
+          aria-label={i18n.t("settings.language.select")}
+          title={i18n.t("settings.language.select")}
+        >
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+        </select>
+      </div>      
 
       <div className="settings-form-actions">
         <button className="btn btn-primary" type="submit" disabled={update.isPending}>

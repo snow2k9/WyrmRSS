@@ -1,0 +1,39 @@
+{
+	"settings":
+	{
+		"account":
+		{
+			"account": "Account",
+			"change_password": "Change password",
+			"confirm_new_password": "Confirm new password",
+			"current_password": "Current password",
+			"delete_account": "Delete account",
+			"delete_hint": "Deletes your account and all your feeds, folders, webhooks and saved posts. This can't be undone.\nExport your feeds as OPML first if you want to keep them.",
+			"delete_password": "Password",
+			"delete_username_confirm": "Type {{username}} to confirm",
+			"deleting": "Deleting…",
+			"fallback_error": "Something went wrong. Please try again.",
+			"loading": "Loading...",
+			"new_password": "New password",
+			"new_password_placeholder": "At least {{length}} characters",
+			"oidc_link": "Link OpenID Connect",
+			"oidc_link_differnt": "Link a different identity",
+			"oidc_link_hint": "Link your account to your identity provider to sign in with it.",
+			"oidc_linked_hint": "Your account is linked to your identity provider, so you can sign in with it.",
+			"oidc_title": "OpenID Connect",
+			"password_hint": "A password lets you sign in when your identity provider is unavailable.",
+			"password_mismatch": "The passwords don't match.",
+			"password_saved": "Password saved.",
+			"saving": "Saving…",
+			"set_password": "Set a password",
+			"sign_out": "Sign out",
+			"sign_out_failed": "Sign-out failed. Please try again.",
+			"signed_in": "Signed in as <strong>{{username}}</strong>",
+			"signing_out": "Signing out…"
+		},
+		"language": 
+		{
+			"select": "Select language"
+		}
+	}
+}
